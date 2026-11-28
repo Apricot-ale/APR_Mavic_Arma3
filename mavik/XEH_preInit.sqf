@@ -25,7 +25,17 @@
 	"LIST",
 	["STR_mavic_setting_hudCrosshair_displayName","STR_mavic_setting_hudCrosshair_description"],
 	["STR_mavic_setting_MOD", "STR_mavic_setting_Category_Interface"],
-	[[0, 1, 2, 3], ["STR_mavic_setting_hudCrosshair_0", "STR_mavic_setting_hudCrosshair_1", "STR_mavic_setting_hudCrosshair_2", "STR_mavic_setting_hudCrosshair_3"], 1],
+	[[0, 1, 2, 3, 4, 5], ["STR_mavic_setting_hudCrosshair_0", "STR_mavic_setting_hudCrosshair_1", "STR_mavic_setting_hudCrosshair_2", "STR_mavic_setting_hudCrosshair_3", "STR_mavic_setting_hudCrosshair_4", "STR_mavic_setting_hudCrosshair_5"], 1],
+	0,
+	{}
+] call CBA_fnc_addSetting;
+
+[
+	"mavic_setting_hudNav",
+	"LIST",
+	["STR_mavic_setting_hudNav_displayName","STR_mavic_setting_hudNav_description"],
+	["STR_mavic_setting_MOD", "STR_mavic_setting_Category_Interface"],
+	[[0, 1], ["STR_mavic_setting_hudNav_0", "STR_mavic_setting_hudNav_1"], 0],
 	0,
 	{}
 ] call CBA_fnc_addSetting;
@@ -135,9 +145,31 @@
 	true
 ] call CBA_fnc_addSetting;
 
+// CBA events, not remoteExec: a strict CfgRemoteExec would block the commands
+["DB_mavic_setFuel", {(_this # 0) setFuel (_this # 1)}] call CBA_fnc_addEventHandler;
+["DB_mavic_allowDamage", {(_this # 0) allowDamage (_this # 1)}] call CBA_fnc_addEventHandler;
+["DB_mavic_shotParents", {(_this # 0) setShotParents (_this # 1)}] call CBA_fnc_addEventHandler;
+["mavic_event_noCollision", {(_this # 0) disableCollisionWith (_this # 1)}] call CBA_fnc_addEventHandler;
+["mavic_event_wreck", {_this call mavic_fnc_wreck}] call CBA_fnc_addEventHandler;
+["mavic_event_hide", {(_this # 0) hideObjectGlobal (_this # 1)}] call CBA_fnc_addEventHandler;
+
 /*################*/
 /*### KEYBINDS ###*/
 /*################*/
+
+[
+	"STR_mavic_setting_MOD",
+	"mavic_key_flightMode",
+	["STR_Mavic_Key_flightMode_displayName","STR_Mavic_Key_flightMode_description"],
+	{
+		if !(missionNamespace getVariable ["DB_mavic_flying", false]) exitWith {false};
+		DB_mavic_mode = ((missionNamespace getVariable ["DB_mavic_mode", 1]) + 1) mod 3;
+		true
+	},
+	{},
+	[DIK_C, [false, true, false]],
+	false
+] call CBA_fnc_addKeybind;
 
 [
 	"STR_mavic_setting_MOD",

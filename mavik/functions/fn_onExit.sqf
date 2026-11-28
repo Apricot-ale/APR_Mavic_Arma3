@@ -1,6 +1,6 @@
 /*
  * fn_onExit.sqf
- * Terminate Hud-related drawing control of the Mavic.
+ * Removes the HUD and its effects after leaving the Mavic camera.
  *
  * Arguments:
  * None
@@ -16,13 +16,8 @@
 ("mavic_rscLayer_interface" call BIS_fnc_rscLayer) cutText ["", "PLAIN"];
 private _prevHUD = missionNamespace getVariable ["mavic_var_prevHud", shownHUD];
 showHUD _prevHUD;
-private _gradient = uiNamespace getVariable ["mavic_ctrl_Gradient", controlNull];
-_gradient ctrlShow false;
-if !(isNil "mavic_ppEffect_zoomBlur") then {
-	mavic_ppEffect_zoomBlur ppEffectEnable false;
-	mavic_ppEffect_zoomBlur ppEffectCommit 0;
-};
-if !(isNil "mavic_ppEffect_signalBlur") then {
-	mavic_ppEffect_signalBlur ppEffectEnable false;
-	mavic_ppEffect_signalBlur ppEffectCommit 0;
-};
+(uiNamespace getVariable ["DB_gradient_control", controlNull]) ctrlShow false;
+{
+	_x ppEffectEnable false;
+	_x ppEffectCommit 0;
+} forEach [DB_PP_dynamic, DB_SIGNAL_PP_dynamic];

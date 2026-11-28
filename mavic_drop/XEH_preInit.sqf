@@ -39,3 +39,13 @@
 ["mavic_drop_server_dropGrenade", {
 	_this call mavic_drop_fnc_dropGrenade;
 }] call CBA_fnc_addEventHandler;
+// the drop runs where the drone is local
+["mavic_drop_dropGrenade", {
+	_this call mavic_drop_fnc_dropGrenade;
+}] call CBA_fnc_addEventHandler;
+["mavic_drop_moduleClient", {
+	_this call mavic_drop_fnc_moduleAttachGrenadeClient;
+}] call CBA_fnc_addEventHandler;
+["mavic_drop_curatorHint", {
+	_this call BIS_fnc_curatorHint;
+}] call CBA_fnc_addEventHandler;

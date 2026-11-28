@@ -23,16 +23,18 @@ if (isNull _uav) exitWith {};
 private _lightStatus = _uav getVariable ["mavic_var_lightStatus", [objNull, false]];
 private _lightObj = _lightStatus #0;
 private _lightOn = _lightStatus #1;
+// the light is made on the server, a client gets it on its next press
 if ((isNull _lightObj) && mavic_setting_lightAllowed) then {
 	_lightObj = [_uav] call mavic_fnc_createLight;
+	if (isNil "_lightObj") then { _lightObj = objNull };
 };
 if (_lightOn) then {
-	private _text = uiNameSpace getVariable ["mavic_ctrl_DetachGrenade_Text", controlNull];
-	_text ctrlSetText format ["%1", localize "STR_Mavic_HUD_DropMessage_Off"];
+	private _text = uiNameSpace getVariable ["DB_DetachGrenade_text", controlNull];
+	_text ctrlSetStructuredText parseText localize "STR_Mavic_HUD_DropMessage_Off";
 	_uav setVariable ["mavic_var_lightStatus", [_lightObj, false], true];
 } else {
-	private _text = uiNameSpace getVariable ["mavic_ctrl_DetachGrenade_Text", controlNull];
-	_text ctrlSetText format ["%1", localize "STR_Mavic_HUD_DropMessage"];
+	private _text = uiNameSpace getVariable ["DB_DetachGrenade_text", controlNull];
+	_text ctrlSetStructuredText parseText localize "STR_Mavic_HUD_DropMessage";
 	_uav setVariable ["mavic_var_lightStatus", [_lightObj, true], true];
 };
 [missionNamespace, "mavic_EH_showMessage", []] call BIS_fnc_callScriptedEventHandler;
@@ -44,9 +46,9 @@ switch (_switch) do {
 	case 1: {
 		if (mavic_setting_lightAllowed) then {
 			if (_lightOn) then {
-				_lightObj hideObjectGlobal true;
+				["mavic_event_hide", [_lightObj, true]] call CBA_fnc_serverEvent;
 			} else {
-				_lightObj hideObjectGlobal false;
+				["mavic_event_hide", [_lightObj, false]] call CBA_fnc_serverEvent;
 			};
 		};
 	};
@@ -54,9 +56,9 @@ switch (_switch) do {
 		[_uav, true] call mavic_drop_fnc_dropGrenade;
 		if (mavic_setting_lightAllowed) then {
 			if (_lightOn) then {
-				_lightObj hideObjectGlobal true;
+				["mavic_event_hide", [_lightObj, true]] call CBA_fnc_serverEvent;
 			} else {
-				_lightObj hideObjectGlobal false;
+				["mavic_event_hide", [_lightObj, false]] call CBA_fnc_serverEvent;
 			};
 		};
 	};

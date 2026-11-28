@@ -270,7 +270,7 @@ _btnDetachLast ctrlAddEventHandler ["ButtonClick", {
 	if (_entry isEqualType [] && {count _entry >= 2}) then {
 		private _holder = _entry # 1;
 		if (!isNull _holder) then {
-			[_holder] remoteExecCall ["deleteVehicle", _holder];
+			deleteVehicle _holder;
 		};
 	};
 
@@ -292,7 +292,7 @@ _btnDetachAll ctrlAddEventHandler ["ButtonClick", {
 		if (_x isEqualType [] && {count _x >= 2}) then {
 			private _holder = _x # 1;
 			if (!isNull _holder) then {
-				[_holder] remoteExecCall ["deleteVehicle", _holder];
+				deleteVehicle _holder;
 			};
 		};
 	} forEach _attached;

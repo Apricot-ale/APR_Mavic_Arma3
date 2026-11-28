@@ -1,277 +1,168 @@
-#define GRID_W( num ) ( num * ( pixelGridNoUIScale * pixelW * 2 ))
-#define GRID_H( num ) ( num * ( pixelGridNoUIScale * pixelH * 2 ))
 /*
- * fn_drawHud.sqf
- * Drawing Mavic HUD.
- *
- * Arguments:
- * None
- *
- * Return Value:
- * None
- *
- * Example:
- * call mavic_fnc_drawHud;
- *
- * Public: No
- */
+    mavic_fnc_drawHud
+    Draws the DJI Fly style HUD: status, battery, link, speed, zoom and camera data.
+    Author: DarkBall
+*/
+
+#include "\mavik\includes\hud_defines.hpp"
+
+private _display = uiNamespace getVariable ["DB_mavic_hud", displayNull];
+if (isNull _display) exitWith {};
+
 private _player = missionNamespace getVariable ["bis_fnc_moduleRemoteControl_unit", player];
 private _uav = cameraOn;
+private _airborne = !isTouchingGround _uav;
+// shadow=2 gives the thin outline, left alone the game adds a drop shadow
+private _text = {parseText format ["<t shadow='2' shadowColor='#80000000'>%1</t>", _this]};
 
-// BATTERY
-private _batteryPicture = uiNameSpace getVariable ["mavic_ctrl_Battery", controlNull];
-private _batteryText = uiNameSpace getVariable ["mavic_ctrl_BatteryText", controlNull];
-
-private _currentBattery = fuel _uav;
-private _batteryPictureSet = "\mavik\interface\bat\25.paa";
-private _textColor = [0.298039, 0.733334, 0.564706, 1];
-
-switch (true) do {
-    case (_currentBattery > 0.75): {
-        _batteryPictureSet = "\mavik\interface\bat\100.paa";
-        _textColor = [0.298039, 0.733334, 0.564706, 1];
-    };
-    case (_currentBattery > 0.5): {
-        _batteryPictureSet = "\mavik\interface\bat\75.paa";
-        _textColor = [0.298039, 0.733334, 0.564706, 1];
-    };
-    case (_currentBattery > 0.25): {
-        _batteryPictureSet = "\mavik\interface\bat\50.paa";
-        _textColor = [0.976471, 0.541177, 0.082353, 1];
-    };
-    default {
-        _batteryPictureSet = "\mavik\interface\bat\25.paa";
-        _textColor = [0.929412, 0.196078, 0.145098, 1];
-    };
+private _home = _uav getVariable ["DB_mavic_home", []];
+if (_home isEqualTo [] || {!_airborne}) then {
+    _home = getPosASL _uav;
+    _uav setVariable ["DB_mavic_home", _home];
 };
 
-_batteryPicture ctrlSetText _batteryPictureSet;
-_batteryText ctrlSetText str(floor (_currentBattery * 100));
-_batteryText ctrlSetTextColor _textColor;
+// the nav moves every frame, the texts only ten times a second
+[_display, _uav, _player, _home] call mavic_fnc_drawNav;
 
-// ESTIMATED TIME
-private _remainingTimeText = uiNameSpace getVariable ["mavic_ctrl_RemainingTime", controlNull];
-private _maxFlightTime = 30; // min
-
-private _remainingFlightTimeMinutes = _maxFlightTime * _currentBattery;
-private _remainingFlightTimeSeconds = _remainingFlightTimeMinutes * 60;
-private _minutes = floor(_remainingFlightTimeSeconds / 60);
-private _seconds = floor(_remainingFlightTimeSeconds % 60);
-
-private _formattedSeconds = [format ["%1", _seconds], format ["0%1", _seconds]] select (_seconds < 10);
-
-_remainingTimeText ctrlSetText format ["%1'%2""", _minutes, _formattedSeconds];
-
-private _rthPicture = uiNameSpace getVariable ["mavic_ctrl_RTH_Button", controlNull];
-private _rthPictureSet = "\mavik\interface\main\arrow.paa";
-_rthPictureSet = (["\mavik\interface\main\home.paa", "\mavik\interface\main\arrow.paa"] select (isTouchingGround _uav));
-_rthPicture ctrlSetText _rthPictureSet;
-
-// SIGNAL & STATUS & MODE
-private _signal = [_player, _uav] call Mavic_fnc_getSignal;
-private _signalControl = uiNameSpace getVariable ["mavic_ctrl_Signal", controlNull];
-private _signalPictureSet = "\mavik\interface\signal\0.paa";
-
-private _modeText = uiNameSpace getVariable ["mavic_ctrl_FlightMode_Text", controlNull];
-private _modeTextSelected = localize "STR_Mavic_HUD_Mode_Flight";
-private _statusText = uiNameSpace getVariable ["mavic_ctrl_FlightStatus_Text", controlNull];
-private _statusTextSelected = ([localize "STR_Mavic_HUD_FlightStatus_Flying", localize "STR_Mavic_HUD_FlightStatus_Ground"] select (isTouchingGround _uav));
-
-switch (true) do {
-    case (_signal > 0.8): {
-        _signalPictureSet = "\mavik\interface\signal\100.paa";
-    };
-    case (_signal > 0.6): {
-        _signalPictureSet = "\mavik\interface\signal\80.paa";
-    };
-    case (_signal > 0.4): {
-        _signalPictureSet = "\mavik\interface\signal\60.paa";
-    };
-	case (_signal > 0.2): {
-        _signalPictureSet = "\mavik\interface\signal\40.paa";
-    };
-	case (_signal > 0.05): {
-        _signalPictureSet = "\mavik\interface\signal\20.paa";
-		_statusTextSelected = localize "STR_Mavic_HUD_FlightStatus_weak";
-    };
-	case (_signal > 0): {
-        _signalPictureSet = "\mavik\interface\signal\0.paa";
-		_statusTextSelected = localize "STR_Mavic_HUD_FlightStatus_notConnected";
-		_modeTextSelected  = localize "STR_Mavic_HUD_Mode_None";
-    };
-    default {
-        _signalPictureSet = "\mavik\interface\signal\0.paa";
-		_statusTextSelected = localize "STR_Mavic_HUD_FlightStatus_notConnected";
-		_modeTextSelected  = localize "STR_Mavic_HUD_Mode_None";
-    };
+private _cameraDir = _uav vectorModelToWorldVisual (getPilotCameraDirection _uav);
+private _pitch = (asin ((_cameraDir # 2) max -1 min 1)) max -90 min 20;
+private _gimbal = [IDC_HUD_GIMBAL_SCALE, IDC_HUD_GIMBAL_MARKER, IDC_HUD_GIMBAL_TEXT] apply {_display displayCtrl _x};
+if (abs (_pitch - (_display getVariable ["DB_mavic_pitch", _pitch])) > 1) then {
+    _display setVariable ["DB_mavic_pitchShownUntil", time + 2];
 };
-_signalControl ctrlSetText _signalPictureSet;
-_modeText ctrlSetText _modeTextSelected;
-_statusText ctrlSetText _statusTextSelected;
-
-// SATELITE
-private _satelitePicture = uiNameSpace getVariable ["mavic_ctrl_Satellite", controlNull];
-
-_satelitePicture ctrlSetText (["\mavik\interface\main\sat100.paa", "\mavik\interface\main\sat0.paa"] select (_signal < 0.6));
-
-// MAP
-private _mapPicture = uiNameSpace getVariable ["mavic_ctrl_Map_Picture_Arrow", controlNull];
-
-_angle = floor(getDir _uav);
-if (_angle > 359) then { _angle = 0 };
-_mapPicture ctrlSetAngle [_angle, 0.5, 0.5];
-
-// SPEED AND HEIGHT (or HDG)
-private _vSpeedText = uiNameSpace getVariable ["mavic_ctrl_VSpeed", controlNull];
-private _hSpeedText = uiNameSpace getVariable ["mavic_ctrl_HSpeed", controlNull];
-
-private _speedV = floor((speed _uav)/3.6);
-private _speedVIndicator = localize "STR_Mavic_HUD_Speed";
-switch (mavic_setting_hudVSpeedUnit) do {
-	case 0: {
-		_speedV = floor((speed _uav)/3.6);
-		_speedVIndicator = localize "STR_Mavic_HUD_Speed";
-	};
-    case 1: {
-		_speedV = floor(speed _uav);
-		_speedVIndicator = localize "STR_Mavic_HUD_Speed_KMH";
-	};
-    case 2: {
-		_speedV = floor((speed _uav)/1.609);
-		_speedVIndicator = localize "STR_Mavic_HUD_Speed_MPH";
-	};
-    case 3: {
-		_speedV = floor((speed _uav)/1.852);
-		_speedVIndicator = localize "STR_Mavic_HUD_Speed_KPH";
-	};
-    case 4: {
-		_speedV = floor((speed _uav)/1.097);
-		_speedVIndicator = localize "STR_Mavic_HUD_Speed_FPS";
-	};
-    default {
-		_speedV = floor((speed _uav)/3.6);
-		_speedVIndicator = localize "STR_Mavic_HUD_Speed";
-	};
+_display setVariable ["DB_mavic_pitch", _pitch];
+private _gimbalVisible = time < (_display getVariable ["DB_mavic_pitchShownUntil", 0]);
+private _wasVisible = _display getVariable "DB_mavic_gimbalVisible";
+if (isNil "_wasVisible" || {_gimbalVisible isNotEqualTo _wasVisible}) then {
+    _display setVariable ["DB_mavic_gimbalVisible", _gimbalVisible];
+    {
+        _x ctrlSetFade ([1, 0] select _gimbalVisible);
+        _x ctrlCommit ([0, 0.3] select !isNil "_wasVisible");
+    } forEach _gimbal;
 };
-_vSpeedText ctrlSetText format ["%1 %2", _speedV, _speedVIndicator];
-private _speedH = floor((velocityModelSpace _uav) # 2);
-private _speedHIndicator = localize "STR_Mavic_HUD_Speed";
-switch (mavic_setting_hudHSpeedUnit) do {
-	case 0: {
-		_speedH = floor((velocityModelSpace _uav) # 2);
-		_speedHIndicator = localize "STR_Mavic_HUD_Speed";
-	};
-    case 1: {
-		_speedH = floor(((velocityModelSpace _uav) # 2)*3.6);
-		_speedHIndicator = localize "STR_Mavic_HUD_Speed_KMH";
-	};
-    case 2: {
-		_speedH = floor(((velocityModelSpace _uav) # 2)*2.237);
-		_speedHIndicator = localize "STR_Mavic_HUD_Speed_MPH";
-	};
-    case 3: {
-		_speedH = floor(((velocityModelSpace _uav) # 2)*1.944);
-		_speedHIndicator = localize "STR_Mavic_HUD_Speed_KPH";
-	};
-    case 4: {
-		_speedH = floor(((velocityModelSpace _uav) # 2)*3.281);
-		_speedHIndicator = localize "STR_Mavic_HUD_Speed_FPS";
-	};
-    default {
-		_speedH = floor((velocityModelSpace _uav) # 2);
-		_speedHIndicator = localize "STR_Mavic_HUD_Speed";
-	};
+if (_gimbalVisible) then {
+    private _markerY = HUD_GIMBAL_Y + HUD_GIMBAL_H * (4 + (20 - _pitch) / 110 * 232) / 240;
+    (_gimbal # 1) ctrlSetPositionY (_markerY - HUD_U(0.7));
+    (_gimbal # 1) ctrlCommit 0;
+    (_gimbal # 2) ctrlSetPositionY (_markerY - HUD_U(1.2));
+    (_gimbal # 2) ctrlCommit 0;
+    (_gimbal # 2) ctrlSetStructuredText (format ["%1°", round _pitch] call _text);
 };
-if (mavic_setting_hudHeading) then {
-	_heading = floor(getDir _uav);
-	_heading = str _heading;
-	while {count _heading < 3} do {_heading = "0" + _heading;};
-	_speedHIndicator = _heading;
-	_speedH = localize "STR_Mavic_HUD_Heading";
+
+if (diag_tickTime < (_display getVariable ["DB_mavic_textsAt", 0])) exitWith {};
+_display setVariable ["DB_mavic_textsAt", diag_tickTime + 0.1];
+
+private _fuel = fuel _uav;
+private _signal = [_player, _uav] call mavic_fnc_getSignal;
+private _yellow = "#ffc30a";
+private _red = "#ff453a";
+
+private _state = switch (true) do {
+    case (_signal < 0.05): {["STR_mavic_status_signalLost", _red, "STR_mavic_warn_signalLost", true]};
+    case (_fuel < 0.15): {["STR_mavic_status_criticalBattery", _red, "STR_mavic_warn_criticalBattery", true]};
+    case (_fuel < 0.3): {["STR_mavic_status_lowBattery", _yellow, "STR_mavic_warn_lowBattery", false]};
+    case (_signal < 0.2): {["STR_mavic_status_weakSignal", _yellow, "STR_mavic_warn_weakSignal", false]};
+    case (_airborne && {vectorMagnitude wind > 10.7}): {["STR_mavic_status_inFlight", "#ffffff", "STR_mavic_warn_wind", false]};
+    case (_airborne): {["STR_mavic_status_inFlight", "#ffffff", "", false]};
+    default {["STR_mavic_status_ready", "#ffffff", "", false]};
 };
-_hSpeedText ctrlSetText format ["%1 %2", _speedH, _speedHIndicator];
+_state params ["_status", "_statusColour", "_warning", "_critical"];
 
-private _heightText = uiNameSpace getVariable ["mavic_ctrl_Height", controlNull];
-private _height = floor(_uav call CBA_fnc_realHeight);
-private _heightIndicator = localize "STR_Mavic_HUD_Meters";
-switch (mavic_setting_hudHeightUnit) do {
-	case 0: {
-		_height = floor(_uav call CBA_fnc_realHeight);
-		_heightIndicator = localize "STR_Mavic_HUD_Meters";
-	};
-    case 1: {
-		_height = floor((_uav call CBA_fnc_realHeight)*3.281);
-		_heightIndicator = localize "STR_Mavic_HUD_Feet";
-	};
-    default {
-		_height = floor(_uav call CBA_fnc_realHeight);
-		_heightIndicator = localize "STR_Mavic_HUD_Meters";
-	};
+if !(_display getVariable ["DB_mavic_labels", false]) then {
+    _display setVariable ["DB_mavic_labels", true];
+    {
+        (_display displayCtrl (_x # 0)) ctrlSetStructuredText ((_x # 1) call _text);
+    } forEach [[IDC_HUD_AF, "AF"], [IDC_HUD_STORAGE_LABEL, "Storage"], [IDC_HUD_RES_LABEL, "RES&amp;FPS"], [IDC_HUD_EV_LABEL, "EV"]];
 };
-_heightText ctrlSetText format["%1 %2", _height, _heightIndicator];
-private _distanceText = uiNameSpace getVariable ["mavic_ctrl_Distance", controlNull];
-private _distance = floor(_uav call CBA_fnc_realHeight);
-private _distanceIndicator = localize "STR_Mavic_HUD_Meters";
-switch (mavic_setting_hudDistanceUnit) do {
-	case 0: {
-		_distance = floor(_player distance _uav);
-		_distanceIndicator = localize "STR_Mavic_HUD_Meters";
-	};
-    case 1: {
-		_distance = floor((_player distance _uav)*3.281);
-		_distanceIndicator = localize "STR_Mavic_HUD_Feet";
-	};
-    case 2: {
-		_distance = floor((_player distance _uav)*1.094);
-		_distanceIndicator = localize "STR_Mavic_HUD_Yard";
-	};
-    case 3: {
-		_distance = ((_player distance _uav)/1609);
-		_distance = (round (_distance * 1000)) / 1000;
-		_distanceIndicator = localize "STR_Mavic_HUD_Mile";
-	};
-    default {
-		_distance = floor(_player distance _uav);
-		_distanceIndicator = localize "STR_Mavic_HUD_Meters";
-	};
+(_display displayCtrl IDC_HUD_MODE) ctrlSetStructuredText (format ["%1 Mode", "CNS" select [missionNamespace getVariable ["DB_mavic_mode", 1], 1]] call _text);
+(_display displayCtrl IDC_HUD_STATUS) ctrlSetStructuredText (format ["<t color='%2'>%1</t>", localize _status, _statusColour] call _text);
+
+private _banner = _display displayCtrl IDC_HUD_BANNER;
+private _bannerText = _display displayCtrl IDC_HUD_BANNER_TEXT;
+_banner ctrlShow (_warning != "");
+_bannerText ctrlShow (_warning != "");
+if (_warning != "") then {
+    _banner ctrlSetTextColor ([[1, 0.76, 0.04, 0.95], [1, 0.27, 0.23, 0.95]] select _critical);
+    _bannerText ctrlSetStructuredText parseText format ["<t color='%2' shadow='0'>%1</t>", localize _warning, ["#1c1c1c", "#ffffff"] select _critical];
 };
-_distanceText ctrlSetText format["%1 %2", _distance, _distanceIndicator];
 
-private _CrossPicture = uiNameSpace getVariable ["mavic_ctrl_Cross", controlNull];
-private _CrossPictureSet = "\mavik\interface\main\kross.paa";
-switch (mavic_setting_hudCrosshair) do {
-	case 0: {_CrossPictureSet = "\mavik\interface\main\kross_none.paa";};
-    case 1: {_CrossPictureSet = "\mavik\interface\main\kross.paa";};
-    case 2: {_CrossPictureSet = "\mavik\interface\main\kross_x.paa";};
-    case 3: {_CrossPictureSet = "\mavik\interface\main\kross_big.paa";};
-    default {_CrossPictureSet = "\mavik\interface\main\kross.paa";};
+// 30 min on a full pack
+private _batteryState = [0, 1] select (_fuel < 0.3);
+if (_fuel < 0.15) then {_batteryState = 2};
+private _battery = _display displayCtrl IDC_HUD_BATTERY;
+_battery ctrlSetText format ["\mavik\interface\hud\battery_%1_ca.paa", round (_fuel * 10) * 10];
+_battery ctrlSetTextColor ([[0.2, 0.85, 0.55, 1], [1, 0.76, 0.04, 1], [1, 0.27, 0.23, 1]] select _batteryState);
+(_display displayCtrl IDC_HUD_BATTERY_TEXT) ctrlSetStructuredText (str floor (_fuel * 100) call _text);
+
+private _secondsLeft = floor (_fuel * 1800);
+(_display displayCtrl IDC_HUD_FLIGHT_TIME) ctrlSetStructuredText (format ["%1'%2""",
+    floor (_secondsLeft / 60), [_secondsLeft mod 60, 2] call CBA_fnc_formatNumber] call _text);
+
+(_display displayCtrl IDC_HUD_SIGNAL) ctrlSetText format ["\mavik\interface\hud\signal_%1_ca.paa", (ceil (_signal * 5)) max 0 min 5];
+(_display displayCtrl IDC_HUD_GPS_TEXT) ctrlSetStructuredText (str (27 + round (2 + 2 * sin (time * 3))) call _text);
+
+(_display displayCtrl IDC_HUD_TAKEOFF) ctrlSetText (["\mavik\interface\hud\takeoff_ca.paa", "\mavik\interface\hud\rth_ca.paa"] select _airborne);
+
+// units are set apart for each value, as in the earlier Improved HUD
+private _speeds = [[1, "STR_Mavic_HUD_Speed"], [3.6, "STR_Mavic_HUD_Speed_KMH"], [2.237, "STR_Mavic_HUD_Speed_MPH"], [1.944, "STR_Mavic_HUD_Speed_KPH"], [3.281, "STR_Mavic_HUD_Speed_FPS"]];
+(_speeds select ((missionNamespace getVariable ["mavic_setting_hudVSpeedUnit", 0]) max 0 min 4)) params ["_moveK", "_moveUnit"];
+(_speeds select ((missionNamespace getVariable ["mavic_setting_hudHSpeedUnit", 0]) max 0 min 4)) params ["_climbK", "_climbUnit"];
+([[1, "STR_Mavic_HUD_Meters"], [3.281, "STR_Mavic_HUD_Feet"]] select ((missionNamespace getVariable ["mavic_setting_hudHeightUnit", 0]) max 0 min 1)) params ["_heightK", "_heightUnit"];
+([[1, "STR_Mavic_HUD_Meters", 0], [3.281, "STR_Mavic_HUD_Feet", 0], [1.094, "STR_Mavic_HUD_Yard", 0], [1 / 1609.34, "STR_Mavic_HUD_Mile", 2]] select ((missionNamespace getVariable ["mavic_setting_hudDistanceUnit", 0]) max 0 min 3)) params ["_distanceK", "_distanceUnit", "_distanceDigits"];
+
+private _posASL = getPosASL _uav;
+private _velocity = velocity _uav;
+private _height = ((_posASL # 2) - (_home # 2)) * _heightK;
+private _climb = if (missionNamespace getVariable ["mavic_setting_hudHeading", false]) then {
+    format ["%1 %2", localize "STR_Mavic_HUD_Heading", [round getDir _uav mod 360, 3] call CBA_fnc_formatNumber]
+} else {
+    format ["%1%2", ((_velocity # 2) * _climbK) toFixed 1, localize _climbUnit]
 };
-_CrossPicture ctrlSetText _CrossPictureSet;
+(_display displayCtrl IDC_HUD_TELE_VS) ctrlSetStructuredText (_climb call _text);
+(_display displayCtrl IDC_HUD_TELE_HS) ctrlSetStructuredText (format ["%1%2", (vectorMagnitude [_velocity # 0, _velocity # 1, 0] * _moveK) toFixed 1, localize _moveUnit] call _text);
+(_display displayCtrl IDC_HUD_TELE_H) ctrlSetStructuredText (format ["H %1 %2", _height toFixed ([0, 1] select (abs _height < 100)), localize _heightUnit] call _text);
+(_display displayCtrl IDC_HUD_TELE_D) ctrlSetStructuredText (format ["D %1 %2", ((_posASL distance2D _home) * _distanceK) toFixed _distanceDigits, localize _distanceUnit] call _text);
 
-// ZOOM
-private _zoomText = uiNameSpace getVariable ["mavic_ctrl_Zoom_Text", controlNull];
-//private _zoom = floor(0.25/getObjectFov _uav);
-private _zoom = floor(0.8/getObjectFov _uav);
-_zoomText ctrlSetText format ["%1x", _zoom];
-
-if !(isNil "mavic_ppEffect_zoomBlur") then { mavic_ppEffect_zoomBlur ppEffectEnable false; };
-
-switch true do {
-    case (_zoom < 7): {
-        mavic_ppEffect_zoomBlur ppEffectEnable true;
-        mavic_ppEffect_zoomBlur ppEffectAdjust [0.1];
-        mavic_ppEffect_zoomBlur ppEffectCommit 0; 
-    };
-
-    case (_zoom < 14): {
-        mavic_ppEffect_zoomBlur ppEffectEnable true;
-        mavic_ppEffect_zoomBlur ppEffectAdjust [0.3];
-        mavic_ppEffect_zoomBlur ppEffectCommit 0; 
-    };
-    
-    case (_zoom <= 28): {
-        mavic_ppEffect_zoomBlur ppEffectEnable true;
-        mavic_ppEffect_zoomBlur ppEffectAdjust [0.5];
-        mavic_ppEffect_zoomBlur ppEffectCommit 0; 
-    };
+private _maxFov = getNumber (configFile >> "CfgVehicles" >> (typeOf _uav) >> "PilotCamera" >> "OpticsIn" >> "Wide" >> "maxFov");
+private _zoom = (_maxFov / (getObjectFov _uav max 0.001)) max 1;
+private _stop = [1, 3, 7] findIf {_zoom < _x * 1.5};
+if (_stop < 0) then {_stop = 2};
+private _stops = [[IDC_HUD_ZOOM_1, IDC_HUD_ZOOM_DOT_1, "1x", 50.14], [IDC_HUD_ZOOM_3, IDC_HUD_ZOOM_DOT_3, "3x", 40.58], [IDC_HUD_ZOOM_7, IDC_HUD_ZOOM_DOT_7, "7x", 31.02]];
+(_display displayCtrl ((_stops # _stop) # 0)) ctrlSetStructuredText (format ["<t size='0.95'>%1x</t>", _zoom toFixed 1] call _text);
+if (_stop != (_display getVariable ["DB_mavic_zoomStop", -1])) then {
+    _display setVariable ["DB_mavic_zoomStop", _stop];
+    {
+        _x params ["_textIdc", "_dotIdc", "_label", "_centre"];
+        if (_forEachIndex != _stop) then {(_display displayCtrl _textIdc) ctrlSetStructuredText (_label call _text)};
+        private _size = [5.85, 7.29] select (_forEachIndex == _stop);
+        private _dot = _display displayCtrl _dotIdc;
+        _dot ctrlSetPosition [HUD_R(HUD_COL_ZOOM + _size / 2), HUD_M(_centre - _size / 2), HUD_W(_size), HUD_U(_size)];
+        _dot ctrlSetTextColor [1, 1, 1, [0.45, 0.6] select (_forEachIndex == _stop)];
+        _dot ctrlCommit 0;
+    } forEach _stops;
 };
+
+private _light = (sunOrMoon * (1 - 0.5 * overcast)) max 0 min 1;
+private _step = round ((1 - _light) * 6);
+private _storage = floor (5400 - time mod 5400);
+{
+    (_display displayCtrl (_x # 0)) ctrlSetStructuredText ((_x # 1) call _text);
+} forEach [
+    [IDC_HUD_STORAGE, format ["%1:%2", [floor (_storage / 60), 2] call CBA_fnc_formatNumber, [_storage mod 60, 2] call CBA_fnc_formatNumber]],
+    [IDC_HUD_RES, "4K 30"],
+    [IDC_HUD_EV, ["0.0", "+0.7"] select (_step > 4)]
+];
+
+// none, cross, diagonal and big (the earlier Improved HUD), point, grid
+private _reticle = (missionNamespace getVariable ["mavic_setting_hudCrosshair", 1]) max 0 min 5;
+private _reticleCtrl = _display displayCtrl IDC_HUD_RETICLE;
+_reticleCtrl ctrlShow (_reticle in [1, 4]);
+_reticleCtrl ctrlSetText (["", "\mavik\interface\hud\reticle_cross_ca.paa", "", "", "\mavik\interface\hud\reticle_point_ca.paa", ""] select _reticle);
+private _reticleOld = _display displayCtrl IDC_HUD_RETICLE_OLD;
+_reticleOld ctrlShow (_reticle in [2, 3]);
+_reticleOld ctrlSetText (["", "", "\mavik\interface\main\kross_x.paa", "\mavik\interface\main\kross_big.paa", "", ""] select _reticle);
+(_display displayCtrl IDC_HUD_GRID) ctrlShow (_reticle == 5);
+
+DB_PP_dynamic ppEffectEnable (_zoom > 7);
+DB_PP_dynamic ppEffectAdjust [(_zoom - 7) / 21 * 0.35];
+DB_PP_dynamic ppEffectCommit 0;

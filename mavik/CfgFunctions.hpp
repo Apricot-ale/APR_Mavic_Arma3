@@ -11,6 +11,9 @@ class CfgFunctions
 			class landingProtection {};
 			class createLight {};
 			class drawHud {};
+			class drawNav {};
+			class drawMinimap {};
+			class flightControl {};
 			class getSignal {};
 			class handleConnect {postInit = 1;};
 			class onExit {};

@@ -3,7 +3,7 @@
  * Zeus module: resolve target on the server, then open UI only on the
  * placing Zeus client (the one whose curator mouseOver matches the drone).
  *
- * Dedicated-server safe: isGlobal=0 runs here on the server; UI is remoteExec'd.
+ * Dedicated-server safe: isGlobal=0 runs here on the server; UI opens through a CBA event.
  */
 
 params ["_module"];
@@ -40,14 +40,14 @@ if (!isServer) exitWith {};
 		{
 			private _unit = getAssignedCuratorUnit _x;
 			if (!isNull _unit) then {
-				["ERROR!", "No Mavic drone found. Place this module on a Mavic drone."] remoteExecCall ["BIS_fnc_curatorHint", _unit];
+				["mavic_drop_curatorHint", ["ERROR!", "No Mavic drone found. Place this module on a Mavic drone."], _unit] call CBA_fnc_targetEvent;
 			};
 		} forEach allCurators;
 		deleteVehicle _module;
 	};
 
 	// Open UI on clients: only the placer (matching mouseOver) will proceed
-	[_mavic, _module] remoteExecCall ["mavic_drop_fnc_moduleAttachGrenadeClient", 0];
+	["mavic_drop_moduleClient", [_mavic, _module]] call CBA_fnc_globalEvent;
 
 	// Fallback cleanup if no client claims the module
 	[_module] spawn {

@@ -19,5 +19,5 @@ if !(_mouseOverType isEqualTo "OBJECT" && {_mouseOverUnit isEqualTo _mavic}) exi
 [_mavic] call mavic_drop_fnc_uiGrenadeSelectorZeus;
 
 if (!isNull _module) then {
-	[_module] remoteExecCall ["deleteVehicle", 2];
+	deleteVehicle _module;
 };

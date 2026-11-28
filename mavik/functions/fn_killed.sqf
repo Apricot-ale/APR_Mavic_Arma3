@@ -21,4 +21,4 @@ if !(isNull _lightObj) then {deleteVehicle _lightObj;};
 
 {_x setDamage 1;} forEach (crew _uav);
 
-[_uav] remoteExec ["mavic_fnc_wreck", 2];
+["mavic_event_wreck", [_uav]] call CBA_fnc_serverEvent;

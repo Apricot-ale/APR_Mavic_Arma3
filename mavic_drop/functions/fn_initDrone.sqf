@@ -40,14 +40,14 @@ if (_grenadeLive isEqualTo 1e+10) then {
 	_holder = _grenadeAmmo createVehicle [0, 0, 1000];
 	_holder allowDamage false;
 	_holder enableSimulationGlobal false;
-	[_holder, _uav] remoteExecCall ["disableCollisionWith", 0, _uav];
+	["mavic_event_noCollision", [_holder, _uav]] call CBA_fnc_globalEvent;
 	_holder attachTo [_uav, _selectionAmmo];
 	_holder setVectorDirAndUp [[0, 0, -1], [0.1, 0.1, 1]];
 } else {
 	_holder = "GroundWeaponHolder_Scripted" createVehicle [0, 0, 1000];
 	_holder addMagazineCargoGlobal [_grenade, 1];
 	_holder lockInventory true;
-	[_holder, _uav] remoteExecCall ["disableCollisionWith", 0, _uav];
+	["mavic_event_noCollision", [_holder, _uav]] call CBA_fnc_globalEvent;
 	_holder attachTo [_uav, _selectionMagazine];
 
 	[_holder, _uav] spawn {

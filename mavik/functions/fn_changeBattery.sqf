@@ -18,8 +18,4 @@ params ["_uav", "_player"];
 
 _player removeItem "Laserbatteries";
 
-if (local _uav) then {
-    _uav setFuel 1;
-} else {
-    [_uav, 1] remoteExec ["setFuel", 2];
-};
+["DB_mavic_setFuel", [_uav, 1], _uav] call CBA_fnc_targetEvent;

@@ -238,7 +238,7 @@
             </Key>
             <Key ID="STR_Mavic_HUD_dropMessage_off">
                 <Original>Bottom auxiliary light off</Original>
-                <Russian>Нижняя подсветка вон</Russian>
+                <Russian>Нижняя подсветка выкл</Russian>
                 <Japanese>底部補助ライト オフ</Japanese>
             </Key>
             <Key ID="STR_Mavic_Vehicle_Mavic3_displayName">
@@ -328,6 +328,101 @@
             <Key ID="STR_Mavic_UserAction_ChangeBattery">
                 <Original>Change Battery</Original>
                 <Japanese>バッテリー交換</Japanese>
+            </Key>
+            <Key ID="STR_mavic_status_inFlight">
+                <Original>In Flight</Original>
+                <Russian>В полёте</Russian>
+                <Japanese>飛行中</Japanese>
+            </Key>
+            <Key ID="STR_mavic_status_ready">
+                <Original>Ready to Go</Original>
+                <Russian>Готов к взлёту</Russian>
+                <Japanese>離陸準備完了</Japanese>
+            </Key>
+            <Key ID="STR_mavic_status_weakSignal">
+                <Original>Weak Signal</Original>
+                <Russian>Слабый сигнал</Russian>
+                <Japanese>信号が弱い</Japanese>
+            </Key>
+            <Key ID="STR_mavic_status_signalLost">
+                <Original>Signal Lost</Original>
+                <Russian>Нет сигнала</Russian>
+                <Japanese>信号消失</Japanese>
+            </Key>
+            <Key ID="STR_mavic_status_lowBattery">
+                <Original>Low Battery</Original>
+                <Russian>Низкий заряд</Russian>
+                <Japanese>バッテリー残量低下</Japanese>
+            </Key>
+            <Key ID="STR_mavic_status_criticalBattery">
+                <Original>Critically Low Battery</Original>
+                <Russian>Критический заряд</Russian>
+                <Japanese>バッテリー残量が極めて低い</Japanese>
+            </Key>
+            <Key ID="STR_mavic_warn_weakSignal">
+                <Original>Weak signal. Adjust the antennas and fly closer</Original>
+                <Russian>Слабый сигнал. Поверните антенны и подлетите ближе</Russian>
+                <Japanese>信号が弱いです。アンテナを調整し、近づいて飛行してください</Japanese>
+            </Key>
+            <Key ID="STR_mavic_warn_signalLost">
+                <Original>Aircraft disconnected</Original>
+                <Russian>Связь с дроном потеряна</Russian>
+                <Japanese>機体との接続が切断されました</Japanese>
+            </Key>
+            <Key ID="STR_mavic_warn_lowBattery">
+                <Original>Low battery. Return to home</Original>
+                <Russian>Низкий заряд. Возвращайтесь на точку взлёта</Russian>
+                <Japanese>バッテリー残量低下。帰還してください</Japanese>
+            </Key>
+            <Key ID="STR_mavic_warn_criticalBattery">
+                <Original>Critically low battery. Land now</Original>
+                <Russian>Критический заряд. Садитесь немедленно</Russian>
+                <Japanese>バッテリー残量が極めて低い。直ちに着陸してください</Japanese>
+            </Key>
+            <Key ID="STR_mavic_warn_wind">
+                <Original>Strong wind. Fly with caution</Original>
+                <Russian>Сильный ветер. Летите осторожно</Russian>
+                <Japanese>強風です。注意して飛行してください</Japanese>
+            </Key>
+            <Key ID="STR_mavic_setting_hudCrosshair_4">
+                <Original>Point</Original>
+                <Russian>Точка</Russian>
+                <Japanese>点</Japanese>
+            </Key>
+            <Key ID="STR_mavic_setting_hudCrosshair_5">
+                <Original>Grid</Original>
+                <Russian>Сетка</Russian>
+                <Japanese>グリッド</Japanese>
+            </Key>
+            <Key ID="STR_mavic_setting_hudNav_displayName">
+                <Original>Bottom Left Display</Original>
+                <Russian>Окно внизу слева</Russian>
+                <Japanese>左下の表示</Japanese>
+            </Key>
+            <Key ID="STR_mavic_setting_hudNav_description">
+                <Original>Navigation display or map in the bottom left corner of the HUD.</Original>
+                <Russian>Навигация или карта в левом нижнем углу интерфейса.</Russian>
+                <Japanese>HUD左下にナビゲーション表示または地図を表示します。</Japanese>
+            </Key>
+            <Key ID="STR_mavic_setting_hudNav_0">
+                <Original>Navigation (attitude, home, aircraft)</Original>
+                <Russian>Навигация (горизонт, точка взлёта, дрон)</Russian>
+                <Japanese>ナビゲーション（姿勢、ホーム、機体）</Japanese>
+            </Key>
+            <Key ID="STR_mavic_setting_hudNav_1">
+                <Original>Map</Original>
+                <Russian>Карта</Russian>
+                <Japanese>地図</Japanese>
+            </Key>
+            <Key ID="STR_Mavic_Key_flightMode_displayName">
+                <Original>Flight Mode C/N/S</Original>
+                <Russian>Режим полёта C/N/S</Russian>
+                <Japanese>飛行モード C/N/S</Japanese>
+            </Key>
+            <Key ID="STR_Mavic_Key_flightMode_description">
+                <Original>Cine 5 m/s, Normal 15 m/s, Sport 21 m/s, as the switch on the DJI remote controller</Original>
+                <Russian>Cine 5 м/с, Normal 15 м/с, Sport 21 м/с, как переключатель на пульте DJI</Russian>
+                <Japanese>Cine 5 m/s、Normal 15 m/s、Sport 21 m/s。DJI送信機のスイッチと同じです</Japanese>
             </Key>
         </Container>
     </Package>

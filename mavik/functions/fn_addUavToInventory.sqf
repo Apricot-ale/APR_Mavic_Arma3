@@ -27,7 +27,8 @@ private _itemType = switch (true) do {
 	default { "Item_Mavic3" };
 };
 
-private _fuel = round ((fuel _uav) * 100);
+// an empty magazine would vanish from the inventory
+private _fuel = (round ((fuel _uav) * 100)) max 1;
 _player addMagazine [_itemType, _fuel];
 
 private _attachedGrenades = _uav getVariable ["mavic_drop_var_grenadeList", []];
@@ -43,7 +44,7 @@ if (_attachedGrenades isNotEqualTo []) then {
 			_WeaponHolder addMagazineCargoGlobal [_Grenade, 1];
 		};
 	} forEach _attachedGrenades;
-	{[_x] remoteExecCall ["deleteVehicle", _x];} forEach attachedObjects _uav;
+	{deleteVehicle _x} forEach attachedObjects _uav;
 };
 
 _uav setVariable ["mavic_drop_var_grenadeList", [], true];

@@ -55,14 +55,20 @@ for "_i" from 0 to _count - 1 do {
 
         _data params ["_target", "_holder", "_grenadeMagazine", "_display"];
 
-        _player addMagazineGlobal _grenadeMagazine;
+        // with a full inventory it goes on the ground instead of being lost
+        if (_player canAdd _grenadeMagazine) then {
+            _player addMagazineGlobal _grenadeMagazine;
+        } else {
+            private _ground = createVehicle ["GroundWeaponHolder", _player modelToWorld [0, 0.8, 0], [], 0, "CAN_COLLIDE"];
+            _ground addMagazineCargoGlobal [_grenadeMagazine, 1];
+        };
 
         private _mavic_drop_var_grenadeList = _target getVariable ["mavic_drop_var_grenadeList", []];
 
         _mavic_drop_var_grenadeList deleteAt (_mavic_drop_var_grenadeList findIf {_grenadeMagazine in _x});
 
         if (!isNull _holder) then {
-            [_holder] remoteExecCall ["deleteVehicle", _holder];
+            deleteVehicle _holder;
         };
 
         _target setVariable ["mavic_drop_var_grenadeList", _mavic_drop_var_grenadeList, true];

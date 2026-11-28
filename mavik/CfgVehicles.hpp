@@ -194,7 +194,8 @@ class CfgVehicles
 			minTurn = -27;
 			maxTurn = 27;
 			initTurn = 0;
-			minElev = -35;
+			// up 35 from the horizon, which is 70 from a nose-down airframe
+			minElev = -70;
 			maxElev = 90;
 			initElev = 0;
 			maxXRotSpeed = 1;

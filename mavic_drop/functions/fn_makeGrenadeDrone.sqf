@@ -15,8 +15,8 @@
  */
 params ["_uav"];
 
-// Drop payload on death from the server (holders are server-local)
-if (isServer && {!(_uav getVariable ["mavic_drop_eh_killed", false])}) then {
+// Drop payload on death where the drone is local: Killed fires only there, and for a flown drone that is the pilot
+if !(_uav getVariable ["mavic_drop_eh_killed", false]) then {
 	_uav setVariable ["mavic_drop_eh_killed", true];
 	_uav addEventHandler ["Killed", {
 		params ["_unit"];
@@ -82,8 +82,9 @@ private _detachId = _uav addAction [
 	5
 ];
 
+// the handler does not see this script's variables, the ids are kept on the drone
+_uav setVariable ["mavic_drop_var_actionIds", [_dropId, _detachId]];
 _uav addEventHandler ["Killed", {
 	params ["_unit", "_killer", "_instigator", "_useEffects"];
-	_unit removeAction _dropId;
-	_unit removeAction _detachId;
+	{ _unit removeAction _x } forEach (_unit getVariable ["mavic_drop_var_actionIds", []]);
 }];
