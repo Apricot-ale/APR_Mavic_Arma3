@@ -150,7 +150,6 @@
 ["DB_mavic_allowDamage", {(_this # 0) allowDamage (_this # 1)}] call CBA_fnc_addEventHandler;
 ["DB_mavic_shotParents", {(_this # 0) setShotParents (_this # 1)}] call CBA_fnc_addEventHandler;
 ["mavic_event_noCollision", {(_this # 0) disableCollisionWith (_this # 1)}] call CBA_fnc_addEventHandler;
-["mavic_event_wreck", {_this call mavic_fnc_wreck}] call CBA_fnc_addEventHandler;
 ["mavic_event_hide", {(_this # 0) hideObjectGlobal (_this # 1)}] call CBA_fnc_addEventHandler;
 
 /*################*/

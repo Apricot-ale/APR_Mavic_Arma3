@@ -30,9 +30,9 @@ class CfgVehicles
 		driverWeaponsInfoType = "RscOptics_UAV_06_TGP";
 		epeImpulseDamageCoef = 5;
 		model = "\mavik\mavik3.p3d";
-		icon = "\mavik\interface\game\Mavick_map.paa";
-		picture = "\mavik\interface\game\Mavick_map.paa";
-		editorPreview = "\mavik\Mavic_editor.jpg";
+		icon = "\mavik\interface\ui\Map_mavic_CA.paa";
+		picture = "\mavik\interface\ui\mavic_CA.paa";
+		editorPreview = "\mavik\interface\ui\Mavic_editor.jpg";
 		altFullForce = 5000;
 		altNoForce = 6500;
 		maxSpeed = 75;
@@ -69,7 +69,7 @@ class CfgVehicles
 		};
 		hiddenSelections[] = {"camo"};
 		hiddenSelectionsTextures[] = {"mavik\textures\body_co.paa"};
-		//destrType = "DestructWreck";
+		destrType = "DestructWreck";
 		class MarkerLights
 		{
 			class NavGreen
@@ -257,7 +257,7 @@ class CfgVehicles
 			class Mavic_EventHandlers
 			{
 				init = "if !(is3DEN) then { _this spawn mavic_fnc_init; };";
-				killed = "if !(is3DEN) then { _this spawn mavic_fnc_killed; };";
+				killed = "if !(is3DEN) then { _this spawn mavic_fnc_killed;};";
 			};
 		};
 		class UserActions
@@ -368,19 +368,6 @@ class CfgVehicles
 						componentType = "UAVFeedDisplayComponent";
 					};
 				};
-			};
-		};
-	};
-	class Mavic3_drone_wreck_F: Mavic_drone_base_F
-	{
-		displayName = "$STR_Mavic_Vehicle_Mavic3W_displayName";
-		destrType = "DestructWreck";
-		class EventHandlers: EventHandlers
-		{
-			class Mavic_EventHandlers
-			{
-				init = "";
-				killed = "";
 			};
 		};
 	};
