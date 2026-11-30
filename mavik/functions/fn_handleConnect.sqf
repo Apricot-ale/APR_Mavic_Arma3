@@ -18,6 +18,121 @@
 
 if (!hasInterface) exitWith {};
 
+/*
+ * Recover the local player from a Mavic that was destroyed while connected.
+ * UAV terminal links and Zeus Remote Control are separate systems, so both
+ * are explicitly released when a destroyed/deleted Mavic is detected.
+ */
+[] spawn {
+	private _wasControllingMavic = false;
+	private _trackedMavic = objNull;
+
+	while {hasInterface} do {
+		private _currentMavic = objNull;
+
+		// Standard UAV Terminal connection.
+		private _linkedUAV = getConnectedUAV player;
+		if (!isNull _linkedUAV && {_linkedUAV isKindOf "Mavic_drone_base_F"}) then {
+			_currentMavic = _linkedUAV;
+		};
+
+		// Camera-based Mavic control, including Zeus Remote Control.
+		if (isNull _currentMavic) then {
+			private _cameraObject = cameraOn;
+			if (!isNull _cameraObject && {_cameraObject isKindOf "Mavic_drone_base_F"}) then {
+				_currentMavic = _cameraObject;
+			};
+		};
+
+		// Zeus Remote Control may target the UAV itself or a unit inside it.
+		if (isNull _currentMavic) then {
+			private _remoteTarget = remoteControlled player;
+			if (!isNull _remoteTarget) then {
+				private _remoteVehicle = vehicle _remoteTarget;
+				if (_remoteTarget isKindOf "Mavic_drone_base_F") then {
+					_currentMavic = _remoteTarget;
+				} else {
+					if (_remoteVehicle isKindOf "Mavic_drone_base_F") then {
+						_currentMavic = _remoteVehicle;
+					};
+				};
+			};
+		};
+
+		// Also account for the unit tracked by BIS' Zeus Remote Control module.
+		if (isNull _currentMavic) then {
+			private _zeusTarget = missionNamespace getVariable ["bis_fnc_moduleRemoteControl_unit", objNull];
+			if (!isNull _zeusTarget) then {
+				private _zeusVehicle = vehicle _zeusTarget;
+				if (_zeusTarget isKindOf "Mavic_drone_base_F") then {
+					_currentMavic = _zeusTarget;
+				} else {
+					if (_zeusVehicle isKindOf "Mavic_drone_base_F") then {
+						_currentMavic = _zeusVehicle;
+					};
+				};
+			};
+		};
+
+		if (!isNull _currentMavic) then {
+			_wasControllingMavic = true;
+			_trackedMavic = _currentMavic;
+		};
+
+		// The object can either remain as a dead wreck or be deleted/replaced.
+		private _mavicWasDestroyed =
+			_wasControllingMavic
+			&& {isNull _currentMavic}
+			&& {isNull _trackedMavic || {!alive _trackedMavic}};
+
+		if (
+			_wasControllingMavic
+			&& {!isNull _currentMavic}
+			&& {!alive _currentMavic}
+		) then {
+			_mavicWasDestroyed = true;
+		};
+
+		if (_mavicWasDestroyed) then {
+			// Do not disturb a different UAV/unit the player may already be controlling.
+			private _connectedAtCleanup = getConnectedUAV player;
+			if (isNull _connectedAtCleanup || {_connectedAtCleanup isKindOf "Mavic_drone_base_F"}) then {
+				player connectTerminalToUAV objNull;
+			};
+
+			private _remoteAtCleanup = remoteControlled player;
+			private _remoteVehicleAtCleanup = if (isNull _remoteAtCleanup) then {objNull} else {vehicle _remoteAtCleanup};
+			private _remoteIsMavic =
+				(!isNull _remoteAtCleanup && {_remoteAtCleanup isKindOf "Mavic_drone_base_F"})
+				|| {!isNull _remoteVehicleAtCleanup && {_remoteVehicleAtCleanup isKindOf "Mavic_drone_base_F"}};
+
+			if (isRemoteControlling player && {isNull _remoteAtCleanup || {_remoteIsMavic}}) then {
+				player remoteControl objNull;
+			};
+
+			private _cameraAtCleanup = cameraOn;
+			if (
+				(isNull _cameraAtCleanup || {_cameraAtCleanup isKindOf "Mavic_drone_base_F"})
+				&& {isNull _remoteAtCleanup || {_remoteIsMavic}}
+			) then {
+				player switchCamera "INTERNAL";
+			};
+			call Mavic_fnc_onExit;
+
+			_wasControllingMavic = false;
+			_trackedMavic = objNull;
+		} else {
+			// A live tracked UAV with no current control means the player exited normally.
+			if (_wasControllingMavic && {isNull _currentMavic} && {!isNull _trackedMavic} && {alive _trackedMavic}) then {
+				_wasControllingMavic = false;
+				_trackedMavic = objNull;
+			};
+		};
+
+		sleep 0.1;
+	};
+};
+
 // the sticks' keys go to the flight control only, the helicopter model would shake the drone
 DB_mavic_keysDown = [];
 DB_mavic_flying = false;

@@ -156,11 +156,8 @@ private _storage = floor (5400 - time mod 5400);
 // none, cross, diagonal and big (the earlier Improved HUD), point, grid
 private _reticle = (missionNamespace getVariable ["mavic_setting_hudCrosshair", 1]) max 0 min 5;
 private _reticleCtrl = _display displayCtrl IDC_HUD_RETICLE;
-_reticleCtrl ctrlShow (_reticle in [1, 4]);
-_reticleCtrl ctrlSetText (["", "\mavik\interface\hud\reticle_cross_ca.paa", "", "", "\mavik\interface\hud\reticle_point_ca.paa", ""] select _reticle);
-private _reticleOld = _display displayCtrl IDC_HUD_RETICLE_OLD;
-_reticleOld ctrlShow (_reticle in [2, 3]);
-_reticleOld ctrlSetText (["", "", "\mavik\interface\main\kross_x.paa", "\mavik\interface\main\kross_big.paa", "", ""] select _reticle);
+_reticleCtrl ctrlShow (_reticle in [1, 2, 3, 4]);
+_reticleCtrl ctrlSetText (["", "\mavik\interface\hud\reticle_cross_ca.paa", "\mavik\interface\hud\reticle_cross_old_ca.paa", "\mavik\interface\hud\reticle_cross_big_old_ca.paa", "\mavik\interface\hud\reticle_point_ca.paa", ""] select _reticle);
 (_display displayCtrl IDC_HUD_GRID) ctrlShow (_reticle == 5);
 
 DB_PP_dynamic ppEffectEnable (_zoom > 7);

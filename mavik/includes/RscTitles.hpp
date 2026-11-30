@@ -219,7 +219,7 @@ class RscTitles
 				{
 					class Background: ctrlStaticPicture
 					{
-						text = "\mavik\interface\detach\big.paa";
+						text = "\mavik\interface\hud\detach.paa";
 						x = 0;
 						y = 0;
 						w = GRID_W(11);
@@ -381,18 +381,6 @@ class RscTitles
 				y = HUD_MIDY - HUD_U(3);
 				w = HUD_W(6);
 				h = HUD_U(6);
-			};
-
-			// the crosshairs of the earlier Improved HUD, at their own size
-			class ReticleOld: Mavic_HudPicture
-			{
-				idc = IDC_HUD_RETICLE_OLD;
-				text = "\mavik\interface\main\kross_x.paa";
-				x = 0.5 - GRID_W(5) / 2;
-				y = 0.5 - GRID_H(5) / 2;
-				w = GRID_W(5);
-				h = GRID_H(5);
-				show = 0;
 			};
 
 			class NavPanel: Mavic_HudPicture
@@ -682,13 +670,6 @@ class RscTitles
 			class KeepDisc6: KeepDisc0 { text = "\mavik\interface\hud\nav_disc_6_ca.paa"; };
 			class KeepDisc7: KeepDisc0 { text = "\mavik\interface\hud\nav_disc_7_ca.paa"; };
 			class KeepDisc8: KeepDisc0 { text = "\mavik\interface\hud\nav_disc_8_ca.paa"; };
-			class KeepOldBig: ReticleOld
-			{
-				idc = -1;
-				colorText[] = {1, 1, 1, 0.003};
-				text = "\mavik\interface\main\kross_big.paa";
-				show = 1;
-			};
 		};
 	};
 };
