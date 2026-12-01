@@ -3,8 +3,8 @@
 [
 	"mavic_setting_showInterface",
 	"CHECKBOX",
-	["STR_mavic_setting_showInterface_displayName","STR_mavic_setting_showInterface_description"],
-	["STR_mavic_setting_MOD", "STR_mavic_setting_Category_Interface"],
+	["STR_Mavic_Setting_showInterface_displayName","STR_Mavic_Setting_showInterface_description"],
+	["STR_Mavic_Setting_MOD", "STR_Mavic_Setting_Category_Interface"],
 	true,
 	0,
 	{}
