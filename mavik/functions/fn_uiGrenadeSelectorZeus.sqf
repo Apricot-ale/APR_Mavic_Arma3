@@ -8,16 +8,17 @@
  *   0: _mavic <OBJECT>  Mavic drone
  */
 params ["_mavic"];
-if (isNull _mavic) exitWith {};
+if (isNull _mavic || {!alive _mavic}) exitWith {};
+if (!Mavic_Drop_Setting_dropAllowed) exitWith {};
 
-private _allowedGrenades = missionNamespace getVariable ["mavic_drop_setting_allowedGrenades", "['Mavic_M67', 'Mavic_V40', 'Mavic_F1', 'Mavic_VOG25', 'Mavic_TBG', 'Mavic_M433']"];
+private _allowedGrenades = missionNamespace getVariable ["Mavic_Drop_Setting_allowedGrenades", "['Mavic_M67', 'Mavic_V40', 'Mavic_F1', 'Mavic_VOG25', 'Mavic_TBG', 'Mavic_M433']"];
 if (_allowedGrenades isEqualType "") then {
 	_allowedGrenades = parseSimpleArray _allowedGrenades;
 };
 if !(_allowedGrenades isEqualType []) then {
 	_allowedGrenades = ["Mavic_M67", "Mavic_V40", "Mavic_F1", "Mavic_VOG25", "Mavic_TBG", "Mavic_M433"];
 };
-_allowedGrenades = _allowedGrenades apply { toUpperANSI _x };
+
 
 private _maxGrenades = 2;
 private _maxWeight = 750; // grams
@@ -361,7 +362,7 @@ _btnAttach ctrlAddEventHandler ["ButtonClick", {
 
 		private _before = count (_mavic getVariable ["mavic_drop_var_grenadeList", []]);
 		for "_i" from 1 to _quantity do {
-			[_mavic, _grenadeClass] call mavic_drop_fnc_initDrone;
+			[_mavic, _grenadeClass, player, true] call Mavic_fnc_initDrone;
 		};
 
 		private _t = diag_tickTime + 2;

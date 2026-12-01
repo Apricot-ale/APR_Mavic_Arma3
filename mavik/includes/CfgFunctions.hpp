@@ -22,6 +22,16 @@ class CfgFunctions
 			class checkUAVGrenadeDrop {};
 			class getControlledMavic {};
 			class canDisassembly {};
+			class initDrone {};
+			class makeGrenadeDrone {};
+			class dropGrenade {};
+			class dynamicBlurToggle {};
+			class uiGrenadeSelector {};
+			class uiGrenadeSelectorZeus {};
+			class detach_uiGrenadeSelector {};
+			class moduleAttachGrenade {};
+			class moduleAttachGrenadeClient {};
+			class toggleLight {};
 		};
 	};
 };

@@ -150,10 +150,17 @@ addMissionEventHandler ["EachFrame", { call mavic_fnc_flightControl }];
 
 // priorities no other mod uses, a taken one makes ppEffectCreate return another effect or -1
 private _createEffects = {
+	{
+		private _oldHandle = missionNamespace getVariable [_x, -1];
+		if (_oldHandle >= 0) then { ppEffectDestroy _oldHandle; };
+	} forEach ["DB_PP_dynamic", "DB_SIGNAL_PP_dynamic"];
 	private _create = {
 		params ["_name", "_priority"];
 		private _handle = -1;
-		while {_handle = ppEffectCreate [_name, _priority]; _handle < 0} do {_priority = _priority + 1};
+		while {_handle < 0 && {_priority < 10000}} do {
+			_handle = ppEffectCreate [_name, _priority];
+			if (_handle < 0) then { _priority = _priority + 1; };
+		};
 		_handle
 	};
 	DB_PP_dynamic = ["DynamicBlur", 713] call _create;
@@ -220,9 +227,13 @@ addMissionEventHandler ["Loaded", _createEffects];
 [] spawn {
 	private _signalDropTime = -1;
 	private _clear = {
-		DB_SIGNAL_PP_dynamic ppEffectEnable false;
-		DB_SIGNAL_PP_dynamic ppEffectCommit 0;
-		(uiNamespace getVariable ["DB_gradient_control", controlNull]) ctrlShow false;
+		private _signalEffect = missionNamespace getVariable ["DB_SIGNAL_PP_dynamic", -1];
+		if (_signalEffect >= 0) then {
+			_signalEffect ppEffectEnable false;
+			_signalEffect ppEffectCommit 0;
+		};
+		private _gradient = uiNamespace getVariable ["DB_gradient_control", controlNull];
+		if (!isNull _gradient) then { _gradient ctrlShow false; };
 	};
 	while {true} do {
 		private _player = missionNamespace getVariable ["bis_fnc_moduleRemoteControl_unit", player];

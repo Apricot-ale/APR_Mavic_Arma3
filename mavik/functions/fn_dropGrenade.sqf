@@ -11,14 +11,15 @@
  * Boolean
  *
  * Example:
- * [player] call mavic_drop_fnc_dropGrenade;
- * [uav, true] call mavic_drop_fnc_dropGrenade;
+ * [player] call Mavic_fnc_dropGrenade;
+ * [uav, true] call Mavic_fnc_dropGrenade;
  *
  * Public: No
  */
 params [["_caller", objNull], ["_isForce", false]];
 private _uav = if (_isForce) then { _caller } else { [_caller] call mavic_fnc_getControlledMavic };
-if (isNull _uav) exitWith { false };
+if (isNull _uav || {!(_uav isKindOf "Mavic_drone_base_F")} || {!_isForce && {!alive _uav}}) exitWith { false };
+if (!_isForce && {!Mavic_Drop_Setting_dropAllowed}) exitWith { false };
 if (!local _uav) exitWith {
 	["mavic_drop_dropGrenade", [_uav, true], _uav] call CBA_fnc_targetEvent;
 	true
@@ -27,7 +28,8 @@ private _attachedGrenades = +(_uav getVariable ["mavic_drop_var_grenadeList", []
 if (_attachedGrenades isEqualTo []) exitWith { false };
 // LIFO — drop the last attached munition
 private _dropGrenade = _attachedGrenades deleteAt ((count _attachedGrenades) - 1);
-_dropGrenade params ["_grenade", ["_holder", objNull]];
+private _grenade = if (_dropGrenade isEqualType "") then { _dropGrenade } else { _dropGrenade param [0, ""] };
+private _holder = if (_dropGrenade isEqualType []) then { _dropGrenade param [1, objNull] } else { objNull };
 _uav setVariable ["mavic_drop_var_grenadeList", _attachedGrenades, true];
 if (!isNull _holder) then {
 	detach _holder;
@@ -36,7 +38,7 @@ if (!isNull _holder) then {
 private _grenadeAmmo = getText (configFile >> "CfgMagazines" >> _grenade >> "ammo");
 if (_grenadeAmmo isEqualTo "") exitWith { false };
 
-private _windEffectMultiplier = missionNamespace getVariable ["mavic_drop_setting_windCoef", 0.11];
+private _windEffectMultiplier = missionNamespace getVariable ["Mavic_Drop_Setting_windCoef", 0.11];
 private _grenadeMass = (getNumber (configFile >> "CfgAmmo" >> _grenadeAmmo >> "Mavic_weight") / 1000) max 0.2;
 private _wind = wind;
 private _scaledWind = [

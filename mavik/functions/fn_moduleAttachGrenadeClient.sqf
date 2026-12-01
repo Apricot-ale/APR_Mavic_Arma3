@@ -16,7 +16,7 @@ if !(_mouseOver isEqualType [] && {count _mouseOver >= 2}) exitWith {};
 _mouseOver params ["_mouseOverType", "_mouseOverUnit"];
 if !(_mouseOverType isEqualTo "OBJECT" && {_mouseOverUnit isEqualTo _mavic}) exitWith {};
 
-[_mavic] call mavic_drop_fnc_uiGrenadeSelectorZeus;
+[_mavic] call Mavic_fnc_uiGrenadeSelectorZeus;
 
 if (!isNull _module) then {
 	deleteVehicle _module;

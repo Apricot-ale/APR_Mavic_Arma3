@@ -12,8 +12,6 @@ class CfgPatches
 	};
 };
 
-#include "EventHandlers.hpp"
-#include "CfgFunctions.hpp"
 #include "CfgFactionClasses.hpp"
 #include "CfgAmmo.hpp"
 #include "CfgMagazines.hpp"

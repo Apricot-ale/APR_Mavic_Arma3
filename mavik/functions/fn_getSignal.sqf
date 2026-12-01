@@ -15,6 +15,12 @@
  * Public: No
  */
 params ["_player", "_uav"];
+if (isNull _player || {isNull _uav}) exitWith {0};
+private _maxDistance = mavic_setting_maxConnectionDistance max 1;
+private _cache = _player getVariable ["mavic_signalCache", createHashMap];
+private _cacheKey = netId _uav;
+private _cached = _cache getOrDefault [_cacheKey, []];
+if (_cached isNotEqualTo [] && {diag_tickTime - (_cached # 0) < 0.3}) exitWith {_cached # 1};
 
 private _fnc_evaluateTerrainImpact = {  
     params ["_startPoint", "_endPoint"];
@@ -46,11 +52,7 @@ private _fnc_countInterferingObjects = {
     count _filteredObstacles
 };
 
-private _fnc_findRetranslators = {
-    params ["_position", "_radius"];
-    private _retranslators = _position nearObjects ["FPV_Retranslator", _radius];
-    _retranslators
-};
+
 
 private _fnc_distanceImpact = {
     params ["_distance", "_maxDistance"];
@@ -58,8 +60,6 @@ private _fnc_distanceImpact = {
     _distanceFactor
 };
 
-
-private _maxDistance = mavic_setting_maxConnectionDistance;
 
 private _terrainInterception = [_player, _uav] call _fnc_evaluateTerrainImpact;
 private _objectCount = [_player, _uav] call _fnc_countInterferingObjects;
@@ -75,4 +75,6 @@ if (_distance > _maxDistance) then {
 };
 
 _signalStrength = _signalStrength max 0 min 1;
+_cache set [_cacheKey, [diag_tickTime, _signalStrength]];
+_player setVariable ["mavic_signalCache", _cache];
 _signalStrength;

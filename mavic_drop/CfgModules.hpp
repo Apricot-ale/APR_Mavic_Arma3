@@ -6,7 +6,7 @@ class CfgVehicles
 		author = "$STR_Mavic_Author";
 		category = "Mavic_Zeus";
 		displayName = "$STR_Mavic_Module_AttachGrenade_displayName";
-		function = "mavic_drop_fnc_moduleAttachGrenade";
+		function = "Mavic_fnc_moduleAttachGrenade";
 		functionPriority = 1;
 		// Server resolves the target; UI opens on the placing Zeus through a CBA event
 		isGlobal = 0;

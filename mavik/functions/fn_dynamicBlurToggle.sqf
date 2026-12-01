@@ -9,7 +9,7 @@
  * None
  *
  * Example:
- * ["ONLOAD"] call mavic_drop_fnc_dynamicBlurToggle;
+ * ["ONLOAD"] call Mavic_fnc_dynamicBlurToggle;
  *
  * Public: No
  */

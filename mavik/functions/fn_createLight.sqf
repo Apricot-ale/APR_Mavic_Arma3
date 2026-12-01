@@ -21,7 +21,7 @@ private _lightStatus = _uav getVariable ["mavic_var_lightStatus", [objNull, fals
 private _lightObj = _lightStatus #0;
 private _lightOn = _lightStatus #1;
 
-if (mavic_setting_lightAllowed) then {
+if (mavic_setting_lightAllowed && {isNull _lightObj}) then {
 	_lightObj = "Reflector_Cone_01_narrow_white_F" createVehicle [0,0,0];
 	_lightObj hideObjectGlobal true;
 	_lightObj allowDamage false;

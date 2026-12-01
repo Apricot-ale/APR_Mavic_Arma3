@@ -1,5 +1,54 @@
 #include "\a3\ui_f\hpp\defineDIKCodes.inc"
 
+// Grenade payload settings belong to Core; the optional Mavic_Drop addon supplies only assets/config.
+if (isClass (configFile >> "CfgPatches" >> "Mavic_Drop")) then {
+	[
+		"Mavic_Drop_Setting_dropAllowed",
+		"CHECKBOX",
+		["STR_Mavic_Drop_Setting_dropAllowed_displayName","STR_Mavic_Drop_Setting_dropAllowed_description"],
+		["STR_Mavic_Setting_MOD", "STR_Mavic_Drop_setting_Category_Grenades"],
+		true,
+		1,
+		{ publicVariable "Mavic_Drop_Setting_dropAllowed" },
+		true
+	] call CBA_fnc_addSetting;
+
+	[
+		"Mavic_Drop_Setting_windCoef",
+		"SLIDER",
+		["STR_Mavic_Drop_Setting_windCoef_displayName","STR_Mavic_Drop_Setting_windCoef_description"],
+		["STR_Mavic_Setting_MOD", "STR_Mavic_Drop_setting_Category_Grenades"],
+		[0, 0.4, 0.11, 2],
+		1,
+		{ publicVariable "Mavic_Drop_Setting_windCoef" },
+		true
+	] call CBA_fnc_addSetting;
+
+	[
+		"Mavic_Drop_Setting_allowedGrenades",
+		"EDITBOX",
+		["STR_Mavic_Drop_Setting_allowedGrenades_displayName", "STR_Mavic_Drop_Setting_allowedGrenades_description"],
+		["STR_Mavic_Setting_MOD", "STR_Mavic_Drop_setting_Category_Grenades"],
+		"['Mavic_M67', 'Mavic_V40', 'Mavic_F1', 'Mavic_VOG25', 'Mavic_TBG', 'Mavic_M433']",
+		1,
+		{ publicVariable "Mavic_Drop_Setting_allowedGrenades" },
+		true
+	] call CBA_fnc_addSetting;
+};
+
+// Server-authoritative grenade attachment and light state handling.
+["mavic_core_server_initDrone", { _this call Mavic_fnc_initDrone; }] call CBA_fnc_addEventHandler;
+["mavic_core_grenadeAttachResult", {
+	params ["_unit", "_grenade", "_success", ["_consume", false]];
+	if (!hasInterface || {isNull _unit} || {!local _unit}) exitWith {};
+	if (_success && {_consume}) then { _unit removeMagazineGlobal _grenade; };
+	if (!_success) then { systemChat "Mavic: Grenade attachment was rejected by the server."; };
+}] call CBA_fnc_addEventHandler;
+["mavic_event_toggleLight", { _this call Mavic_fnc_toggleLight; }] call CBA_fnc_addEventHandler;
+["mavic_drop_moduleClient", { _this call Mavic_fnc_moduleAttachGrenadeClient; }] call CBA_fnc_addEventHandler;
+["mavic_drop_curatorHint", { _this call BIS_fnc_curatorHint; }] call CBA_fnc_addEventHandler;
+
+
 [
 	"mavic_setting_showInterface",
 	"CHECKBOX",
@@ -195,3 +244,9 @@
 	{},
 	[0, [false, false, false]]
 ] call CBA_fnc_addKeybind;
+
+["mavic_drop_dropGrenade", {
+	params ["_uav", ["_force", false]];
+	if (isClass (configFile >> "CfgPatches" >> "Mavic_Drop") && {missionNamespace getVariable ["Mavic_Drop_Setting_dropAllowed", false]}) then { [_uav, true] call Mavic_fnc_dropGrenade; };
+}] call CBA_fnc_addEventHandler;
+

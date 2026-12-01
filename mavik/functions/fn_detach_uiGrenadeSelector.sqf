@@ -11,7 +11,7 @@
  * None
  *
  * Example:
- * [this] call mavic_drop_fnc_detach_uiGrenadeSelector;
+ * [this] call Mavic_fnc_detach_uiGrenadeSelector;
  *
  * Public: No
  */
@@ -20,9 +20,9 @@ params ["_target"];
 private _iterationGreandes = _target getVariable ["mavic_drop_var_grenadeList", []];
 
 private _display = findDisplay 46 createDisplay "RscDisplayEmpty";
-_display displayAddEventHandler ["Unload", { ["UNLOAD"] call mavic_drop_fnc_dynamicBlurToggle; }];
+_display displayAddEventHandler ["Unload", { ["UNLOAD"] call Mavic_fnc_dynamicBlurToggle; }];
 
-["ONLOAD"] call mavic_drop_fnc_dynamicBlurToggle;
+["ONLOAD"] call Mavic_fnc_dynamicBlurToggle;
 
 private _mainText = _display ctrlCreate ["ctrlStructuredText", -1];
 _mainText ctrlSetPosition [safeZoneXAbs, safeZoneY + GRID_H(3), safeZoneWAbs, GRID_H(3)];
@@ -37,7 +37,9 @@ private _sizeH = GRID_H(3);
 private _count = count _iterationGreandes;
 for "_i" from 0 to _count - 1 do {
     private _angle = deg(_i * (2 * pi / _count));
-    (_iterationGreandes select _i) params ["_grenade", ["_holder", objNull]];
+    private _entry = _iterationGreandes select _i;
+    private _grenade = if (_entry isEqualType "") then { _entry } else { _entry param [0, ""] };
+    private _holder = if (_entry isEqualType []) then { _entry param [1, objNull] } else { objNull };
 
     private _x = 0.5 + (_radius * cos(_angle)) - (_sizeW / 2);
     private _y = 0.5 + (_radius * sin(_angle)) - (_sizeH / 2);
@@ -55,7 +57,25 @@ for "_i" from 0 to _count - 1 do {
 
         _data params ["_target", "_holder", "_grenadeMagazine", "_display"];
 
-        // with a full inventory it goes on the ground instead of being lost
+        private _mavic_drop_var_grenadeList = +(_target getVariable ["mavic_drop_var_grenadeList", []]);
+        private _entryIndex = -1;
+        if (!isNull _holder) then {
+            _entryIndex = _mavic_drop_var_grenadeList findIf {
+                _x isEqualType [] && {(_x param [1, objNull]) isEqualTo _holder}
+            };
+        };
+        if (_entryIndex < 0) then {
+            _entryIndex = _mavic_drop_var_grenadeList findIf {
+                if (_x isEqualType "") then {
+                    _x isEqualTo _grenadeMagazine
+                } else {
+                    (_x param [0, ""]) isEqualTo _grenadeMagazine
+                }
+            };
+        };
+        if (_entryIndex < 0) exitWith { _display closeDisplay 1; };
+
+        // With a full inventory it goes on the ground instead of being lost.
         if (_player canAdd _grenadeMagazine) then {
             _player addMagazineGlobal _grenadeMagazine;
         } else {
@@ -63,16 +83,9 @@ for "_i" from 0 to _count - 1 do {
             _ground addMagazineCargoGlobal [_grenadeMagazine, 1];
         };
 
-        private _mavic_drop_var_grenadeList = _target getVariable ["mavic_drop_var_grenadeList", []];
-
-        _mavic_drop_var_grenadeList deleteAt (_mavic_drop_var_grenadeList findIf {_grenadeMagazine in _x});
-
-        if (!isNull _holder) then {
-            deleteVehicle _holder;
-        };
-
+        _mavic_drop_var_grenadeList deleteAt _entryIndex;
+        if (!isNull _holder) then { deleteVehicle _holder; };
         _target setVariable ["mavic_drop_var_grenadeList", _mavic_drop_var_grenadeList, true];
-
         _display closeDisplay 1;
     }];
 

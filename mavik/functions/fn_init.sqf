@@ -15,7 +15,9 @@
  */
 params ["_uav"];
 
-[_uav] call mavic_drop_fnc_makeGrenadeDrone;
+if (isClass (configFile >> "CfgPatches" >> "Mavic_Drop")) then {
+	[_uav] call Mavic_fnc_makeGrenadeDrone;
+};
 [_uav] call mavic_fnc_landingProtection;
 [_uav] call mavic_fnc_createLight;
 

@@ -31,17 +31,21 @@ private _itemType = switch (true) do {
 private _fuel = (round ((fuel _uav) * 100)) max 1;
 _player addMagazine [_itemType, _fuel];
 
+private _lightStatus = _uav getVariable ["mavic_var_lightStatus", [objNull, false]];
+private _lightObject = _lightStatus param [0, objNull];
+if (!isNull _lightObject) then { deleteVehicle _lightObject; };
+
 private _attachedGrenades = _uav getVariable ["mavic_drop_var_grenadeList", []];
 private _WeaponHolder = objNull;
 
 if (_attachedGrenades isNotEqualTo []) then {
 	{
-		_Grenade = _x select 0;
-		if (_player canAdd _Grenade) then {
-			_player addMagazine _Grenade;
+		private _grenade = if (_x isEqualType "") then { _x } else { _x param [0, ""] };
+		if (_player canAdd _grenade) then {
+			_player addMagazine _grenade;
 		} else {
 			if (isNull _WeaponHolder) then {_WeaponHolder = createVehicle ["GroundWeaponHolder", _player modelToWorld [0,1,0.025], [], 0, "CAN_COLLIDE"];};
-			_WeaponHolder addMagazineCargoGlobal [_Grenade, 1];
+			_WeaponHolder addMagazineCargoGlobal [_grenade, 1];
 		};
 	} forEach _attachedGrenades;
 	{deleteVehicle _x} forEach attachedObjects _uav;

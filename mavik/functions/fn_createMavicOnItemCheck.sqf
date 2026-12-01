@@ -21,9 +21,8 @@ if !(local _unit) exitWith {};
 if ((typeOf _container) != "GroundWeaponHolder") exitWith {};
 if !(_item in ["ItemMavic", "ItemMavic3", "ItemMavic3N", "ItemMavic3T", "ItemMavic3X", "Item_Mavic", "Item_Mavic3", "Item_Mavic3T", "Item_Mavic3N", "Item_Mavic3X"]) exitWith {};
 
-// a put can be reported twice, two drones in one spot wreck each other
-if (time - (_unit getVariable ["mavic_var_madeAt", -1]) < 0.5) exitWith {};
-
+// Remove the cargo before spawning. A duplicate Put callback then finds no matching item,
+// while two distinct Mavic items can still be unpacked in quick succession.
 private _fuelReal = 1;
 if (isClass (configFile >> "CfgMagazines" >> _item)) then {
 	private _index = (magazinesAmmoCargo _container) findIf { (_x # 0) == _item };
@@ -36,7 +35,6 @@ if (isClass (configFile >> "CfgMagazines" >> _item)) then {
 	_container addItemCargoGlobal [_item, -1];
 };
 if (_fuelReal < 0) exitWith {};
-_unit setVariable ["mavic_var_madeAt", time];
 
 private _uavType = switch (_item) do {
 	case "ItemMavic3X": { "Mavic_3X" };
