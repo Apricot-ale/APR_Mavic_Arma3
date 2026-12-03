@@ -114,13 +114,13 @@ class CfgVehicles
 		};
 		class ViewPilot: ViewPilot
 		{
-			minFov = 0.25;
+			minFov = 0.1142857143;
 			maxFov = 0.8;
 			initFov = 0.8;
 		};
 		class ViewOptics: ViewOptics
 		{
-			minFov = 0.25;
+			minFov = 0.1142857143;
 			maxFov = 0.8;
 			initFov = 0.8;
 			visionMode[] = {"Normal"};
@@ -140,7 +140,7 @@ class CfgVehicles
 					minAngleY = 0;
 					maxAngleY = 0;
 					initFov = 0.8;
-					minFov = 0.028;
+					minFov = 0.0285714286;
 					maxFov = 0.8;
 					//initFov = 0.25;
 					//minFov = 0.01; //0.25x0.25= x25 zoom!
@@ -277,8 +277,8 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_ResetCamera";
 				position = "";
-				priority = 6;
-				radius = 5;
+				priority = -2;
+				radius = 100000;
 				onlyForplayer = 0;
 				showWindow = 0;
 				condition = "cameraOn isEqualTo this";
@@ -288,23 +288,45 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_CollisionLightOff";
 				position = "";
-				priority = 0.5;
-				radius = 5;
-				onlyForplayer = 0;
+				priority = -2;
+				radius = 100000;
+				onlyForplayer = 1;
 				showWindow = 0;
-				condition = "(getConnectedUAV player) isEqualTo this && driver this checkAIFeature 'LIGHTS'";
-				statement = "driver this disableAI 'LIGHTS'; this setCollisionLight false;";
+				condition = "alive this && {cameraOn isEqualTo this} && {this getVariable ['mavic_var_collisionLight', true]}";
+				statement = "['mavic_event_setCollisionLight', [this, false]] call CBA_fnc_globalEvent;";
 			};
 			class MAVIC_CollisionLightOn
 			{
 				displayName = "$STR_Mavic_UserAction_CollisionLightOn";
 				position = "";
-				priority = 0.5;
-				radius = 5;
-				onlyForplayer = 0;
+				priority = -2;
+				radius = 100000;
+				onlyForplayer = 1;
 				showWindow = 0;
-				condition = "(getConnectedUAV player) isEqualTo this && !(driver this checkAIFeature 'LIGHTS')";
-				statement = "driver this enableAI 'LIGHTS'; this setCollisionLight true;";
+				condition = "alive this && {cameraOn isEqualTo this} && {!(this getVariable ['mavic_var_collisionLight', true])}";
+				statement = "['mavic_event_setCollisionLight', [this, true]] call CBA_fnc_globalEvent;";
+			};
+			class MAVIC_SearchLightOff
+			{
+				displayName = "$STR_Mavic_UserAction_SearchLightOff";
+				position = "";
+				priority = -2;
+				radius = 100000;
+				onlyForplayer = 1;
+				showWindow = 0;
+				condition = "alive this && {cameraOn isEqualTo this} && {mavic_setting_lightAllowed} && {(this getVariable ['mavic_var_lightStatus', [objNull, false]]) select 1}";
+				statement = "['mavic_event_toggleLight', [this]] call CBA_fnc_globalEvent;";
+			};
+			class MAVIC_SearchLightOn
+			{
+				displayName = "$STR_Mavic_UserAction_SearchLightOn";
+				position = "";
+				priority = -2;
+				radius = 100000;
+				onlyForplayer = 1;
+				showWindow = 0;
+				condition = "alive this && {cameraOn isEqualTo this} && {mavic_setting_lightAllowed} && {!((this getVariable ['mavic_var_lightStatus', [objNull, false]]) select 1)}";
+				statement = "['mavic_event_toggleLight', [this]] call CBA_fnc_globalEvent;";
 			};
 			class MAVIC_ChangeBattery
 			{

@@ -1,6 +1,6 @@
 /*
  * fn_makeGrenadeDrone.sqf
- * Adds an action to attach a grenade to the drone.
+ * Registers payload drop behavior when the drone is destroyed.
  *
  * Arguments:
  * 0: UAV <OBJECT>
@@ -28,63 +28,6 @@ if !(_uav getVariable ["mavic_drop_eh_killed", false]) then {
 	}];
 };
 
-// addAction is client-local; never wait on player on dedicated (player is always null)
-if (!hasInterface) exitWith {};
-if (_uav getVariable ["mavic_drop_actionsAdded", false]) exitWith {};
-
-waitUntil {!isNull player};
-
-_uav setVariable ["mavic_drop_actionsAdded", true];
-
-private _dropId = _uav addAction [
-	["<t color='#FF0000'>", localize "STR_Mavic_Drop_UserAction_Drop_Attach", "</t>"] joinString "",
-	{
-		params ["_target", "_caller", "_actionId", "_arguments"];
-		_this call Mavic_fnc_uiGrenadeSelector;
-	},
-	nil,
-	10,
-	true,
-	true,
-	"",
-	"
-		Mavic_Drop_Setting_dropAllowed
-		and {player distance _target < 3}
-		and {(cameraOn == player)||(cameraOn == _target)}
-		and {abs (speed _target) < 1}
-		and {!(isEngineOn _target)}
-		and {alive _target}
-		and {count (_target getVariable [""mavic_drop_var_grenadeList"", []]) < 2}
-	",
-	5
-];
-
-private _detachId = _uav addAction [
-	["<t color='#00FF00'>", localize "STR_Mavic_Drop_UserAction_Drop_Detach", "</t>"] joinString "",
-	{
-		params ["_target", "_caller", "_actionId", "_arguments"];
-		_this call Mavic_fnc_detach_uiGrenadeSelector;
-	},
-	nil,
-	10,
-	true,
-	true,
-	"",
-	"
-		Mavic_Drop_Setting_dropAllowed
-		and {player distance _target < 3}
-		and {(cameraOn == player)||(cameraOn == _target)}
-		and {abs (speed _target) < 1}
-		and {!(isEngineOn _target)}
-		and {alive _target}
-		and {count (_target getVariable [""mavic_drop_var_grenadeList"", []]) > 0}
-	",
-	5
-];
-
-// the handler does not see this script's variables, the ids are kept on the drone
-_uav setVariable ["mavic_drop_var_actionIds", [_dropId, _detachId]];
-_uav addEventHandler ["Killed", {
-	params ["_unit", "_killer", "_instigator", "_useEffects"];
-	{ _unit removeAction _x } forEach (_unit getVariable ["mavic_drop_var_actionIds", []]);
-}];
+// Interaction actions are attached to the player by Mavic_fnc_addPlayerActions.
+// Keeping them player-local avoids the grenade holder blocking direct UAV interaction
+// and prevents the actions from appearing while the player is controlling the Mavic.

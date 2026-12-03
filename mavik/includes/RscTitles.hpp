@@ -443,6 +443,16 @@ class RscTitles
 				w = HUD_W(4.2);
 				h = HUD_U(4.2);
 			};
+			class NavCustomWaypoint: Mavic_HudPicture
+			{
+				idc = IDC_HUD_NAV_CUSTOMWP;
+				text = "\mavik\interface\hud\wp_nav_temporary_ca.paa";
+				x = HUD_NAV_CX - HUD_W(1.5);
+				y = HUD_NAV_CY - HUD_U(1.5);
+				w = HUD_W(3);
+				h = HUD_U(3);
+				show = 0;
+			};
 
 			class Minimap: RscMapControl
 			{

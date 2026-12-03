@@ -26,6 +26,7 @@ if (!hasInterface) exitWith {};
 [] spawn {
 	private _wasControllingMavic = false;
 	private _trackedMavic = objNull;
+    private _hiddenActionUnit = objNull;
 
 	while {hasInterface} do {
 		private _currentMavic = objNull;
@@ -77,6 +78,19 @@ if (!hasInterface) exitWith {};
 		if (!isNull _currentMavic) then {
 			_wasControllingMavic = true;
 			_trackedMavic = _currentMavic;
+            if (!isNull _hiddenActionUnit && {_hiddenActionUnit isNotEqualTo player}) then {
+                hideActions [false, [68, 69]];
+                _hiddenActionUnit = objNull;
+            };
+            if (isNull _hiddenActionUnit) then {
+                _hiddenActionUnit = player;
+                hideActions [true, [68, 69]];
+            };
+        } else {
+            if (!isNull _hiddenActionUnit) then {
+                hideActions [false, [68, 69]];
+                _hiddenActionUnit = objNull;
+            };
 		};
 
 		// The object can either remain as a dead wreck or be deleted/replaced.
@@ -131,7 +145,18 @@ if (!hasInterface) exitWith {};
 
 		sleep 0.1;
 	};
+    if (!isNull _hiddenActionUnit) then {hideActions [false, [68, 69]];};
 };
+
+// hideActions is reset when a save is loaded; reapply it if a Mavic is still being controlled.
+addMissionEventHandler ["Loaded", {
+    [] spawn {
+        uiSleep 0.1;
+        if (!isNull ([player] call Mavic_fnc_getControlledMavic)) then {
+            hideActions [true, [68, 69]];
+        };
+    };
+}];
 
 // the sticks' keys go to the flight control only, the helicopter model would shake the drone
 DB_mavic_keysDown = [];

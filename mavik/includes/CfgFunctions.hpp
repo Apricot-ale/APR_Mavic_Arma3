@@ -32,6 +32,8 @@ class CfgFunctions
 			class moduleAttachGrenade {};
 			class moduleAttachGrenadeClient {};
 			class toggleLight {};
+			class returnHome {};
+			class addPlayerActions {};
 		};
 	};
 };

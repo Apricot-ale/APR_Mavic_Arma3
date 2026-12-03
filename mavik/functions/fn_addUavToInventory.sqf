@@ -31,9 +31,7 @@ private _itemType = switch (true) do {
 private _fuel = (round ((fuel _uav) * 100)) max 1;
 _player addMagazine [_itemType, _fuel];
 
-private _lightStatus = _uav getVariable ["mavic_var_lightStatus", [objNull, false]];
-private _lightObject = _lightStatus param [0, objNull];
-if (!isNull _lightObject) then { deleteVehicle _lightObject; };
+["mavic_event_syncLight", [_uav, false]] call CBA_fnc_globalEvent;
 
 private _attachedGrenades = _uav getVariable ["mavic_drop_var_grenadeList", []];
 private _WeaponHolder = objNull;

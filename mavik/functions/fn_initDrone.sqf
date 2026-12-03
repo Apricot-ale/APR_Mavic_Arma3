@@ -19,7 +19,6 @@ private _sendResult = {
 };
 
 if !(_uav isKindOf "Mavic_drone_base_F") exitWith { [false] call _sendResult; false };
-if (!isClass (configFile >> "CfgPatches" >> "Mavic_Drop")) exitWith { [false] call _sendResult; false };
 if (!isClass (configFile >> "CfgMagazines" >> _grenade)) exitWith { [false] call _sendResult; false };
 if !(Mavic_Drop_Setting_dropAllowed) exitWith { [false] call _sendResult; false };
 

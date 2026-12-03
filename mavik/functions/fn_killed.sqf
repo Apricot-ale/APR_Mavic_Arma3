@@ -15,8 +15,6 @@
  */
 params ["_uav"];
 
-private _lightStatus = _uav getVariable ["mavic_var_lightStatus", [objNull, false]];
-private _lightObj = _lightStatus select 0;
-if !(isNull _lightObj) then {deleteVehicle _lightObj;};
+["mavic_event_syncLight", [_uav, false]] call CBA_fnc_globalEvent;
 
 {_x setDamage 1;} forEach (crew _uav);

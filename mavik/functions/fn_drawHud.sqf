@@ -16,9 +16,18 @@ private _airborne = !isTouchingGround _uav;
 private _text = {parseText format ["<t shadow='2' shadowColor='#80000000'>%1</t>", _this]};
 
 private _home = _uav getVariable ["DB_mavic_home", []];
-if (_home isEqualTo [] || {!_airborne}) then {
-    _home = getPosASL _uav;
-    _uav setVariable ["DB_mavic_home", _home];
+if (_home isEqualTo []) then {
+    _home = getPosASL _player;
+    _uav setVariable ["DB_mavic_home", _home, true];
+};
+if (!_airborne) then {
+    private _groundHome = getPosASL _uav;
+    if (_home distance2D _groundHome > 0.5 || {abs ((_home # 2) - (_groundHome # 2)) > 0.5}) then {
+        _home = _groundHome;
+        _uav setVariable ["DB_mavic_home", _home, true];
+    } else {
+        _home = _groundHome;
+    };
 };
 
 // the nav moves every frame, the texts only ten times a second
@@ -111,8 +120,19 @@ private _speeds = [[1, "STR_Mavic_HUD_Speed"], [3.6, "STR_Mavic_HUD_Speed_KMH"],
 ([[1, "STR_Mavic_HUD_Meters", 0], [3.281, "STR_Mavic_HUD_Feet", 0], [1.094, "STR_Mavic_HUD_Yard", 0], [1 / 1609.34, "STR_Mavic_HUD_Mile", 2]] select ((missionNamespace getVariable ["mavic_setting_hudDistanceUnit", 0]) max 0 min 3)) params ["_distanceK", "_distanceUnit", "_distanceDigits"];
 
 private _posASL = getPosASL _uav;
+private _posATL = getPosATL _uav;
+private _playerPosASL = getPosASL _player;
 private _velocity = velocity _uav;
-private _height = ((_posASL # 2) - (_home # 2)) * _heightK;
+private _heightReference = (missionNamespace getVariable ["mavic_setting_hudHeightReference", 0]) max 0 min 2;
+private _heightBase = switch (_heightReference) do {
+    case 1: {_playerPosASL # 2};
+    case 2: {0};
+    default {_home # 2};
+};
+private _heightRaw = if (_heightReference == 2) then {_posATL # 2} else {(_posASL # 2) - _heightBase};
+private _height = _heightRaw * _heightK;
+private _distanceReference = (missionNamespace getVariable ["mavic_setting_hudDistanceReference", 0]) max 0 min 1;
+private _distancePosition = [_home, _playerPosASL] select (_distanceReference == 1);
 private _climb = if (missionNamespace getVariable ["mavic_setting_hudHeading", false]) then {
     format ["%1 %2", localize "STR_Mavic_HUD_Heading", [round getDir _uav mod 360, 3] call CBA_fnc_formatNumber]
 } else {
@@ -121,11 +141,11 @@ private _climb = if (missionNamespace getVariable ["mavic_setting_hudHeading", f
 (_display displayCtrl IDC_HUD_TELE_VS) ctrlSetStructuredText (_climb call _text);
 (_display displayCtrl IDC_HUD_TELE_HS) ctrlSetStructuredText (format ["%1%2", (vectorMagnitude [_velocity # 0, _velocity # 1, 0] * _moveK) toFixed 1, localize _moveUnit] call _text);
 (_display displayCtrl IDC_HUD_TELE_H) ctrlSetStructuredText (format ["H %1 %2", _height toFixed ([0, 1] select (abs _height < 100)), localize _heightUnit] call _text);
-(_display displayCtrl IDC_HUD_TELE_D) ctrlSetStructuredText (format ["D %1 %2", ((_posASL distance2D _home) * _distanceK) toFixed _distanceDigits, localize _distanceUnit] call _text);
+(_display displayCtrl IDC_HUD_TELE_D) ctrlSetStructuredText (format ["D %1 %2", ((_posASL distance2D _distancePosition) * _distanceK) toFixed _distanceDigits, localize _distanceUnit] call _text);
 
 private _maxFov = getNumber (configFile >> "CfgVehicles" >> (typeOf _uav) >> "PilotCamera" >> "OpticsIn" >> "Wide" >> "maxFov");
-private _zoom = (_maxFov / (getObjectFov _uav max 0.001)) max 1;
-private _stop = [1, 3, 7] findIf {_zoom < _x * 1.5};
+private _zoom = ((_maxFov / (getObjectFov _uav max 0.001)) max 1) min 28;
+private _stop = [3, 7] findIf {_zoom < _x};
 if (_stop < 0) then {_stop = 2};
 private _stops = [[IDC_HUD_ZOOM_1, IDC_HUD_ZOOM_DOT_1, "1x", 50.14], [IDC_HUD_ZOOM_3, IDC_HUD_ZOOM_DOT_3, "3x", 40.58], [IDC_HUD_ZOOM_7, IDC_HUD_ZOOM_DOT_7, "7x", 31.02]];
 (_display displayCtrl ((_stops # _stop) # 0)) ctrlSetStructuredText (format ["<t size='0.95'>%1x</t>", _zoom toFixed 1] call _text);
@@ -153,12 +173,20 @@ private _storage = floor (5400 - time mod 5400);
     [IDC_HUD_EV, ["0.0", "+0.7"] select (_step > 4)]
 ];
 
-// none, cross, diagonal and big (the earlier Improved HUD), point, grid
-private _reticle = (missionNamespace getVariable ["mavic_setting_hudCrosshair", 1]) max 0 min 5;
+// Reticle: 0=None, 1=Cross, 2=Cross with Point, 3=Diagonal Cross, 4=Point.
+private _reticle = missionNamespace getVariable ["mavic_setting_hudCrosshair", 1];
+if !(_reticle in [0, 1, 2, 3, 4]) then {_reticle = 1;};
+private _reticleTextures = [
+    "",
+    "\mavik\interface\hud\reticle_cross_pointless_ca.paa",
+    "\mavik\interface\hud\reticle_cross_ca.paa",
+    "\mavik\interface\hud\reticle_cross_diag_ca.paa",
+    "\mavik\interface\hud\reticle_point_ca.paa"
+];
 private _reticleCtrl = _display displayCtrl IDC_HUD_RETICLE;
-_reticleCtrl ctrlShow (_reticle in [1, 2, 3, 4]);
-_reticleCtrl ctrlSetText (["", "\mavik\interface\hud\reticle_cross_ca.paa", "\mavik\interface\hud\reticle_cross_old_ca.paa", "\mavik\interface\hud\reticle_cross_big_old_ca.paa", "\mavik\interface\hud\reticle_point_ca.paa", ""] select _reticle);
-(_display displayCtrl IDC_HUD_GRID) ctrlShow (_reticle == 5);
+_reticleCtrl ctrlShow (_reticle != 0);
+_reticleCtrl ctrlSetText (_reticleTextures # _reticle);
+(_display displayCtrl IDC_HUD_GRID) ctrlShow (missionNamespace getVariable ["mavic_setting_showHudGrid", true]);
 
 DB_PP_dynamic ppEffectEnable (_zoom > 7);
 DB_PP_dynamic ppEffectAdjust [(_zoom - 7) / 21 * 0.35];
