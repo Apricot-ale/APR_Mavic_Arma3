@@ -266,7 +266,7 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_DisassembleUAV";
 				position = "";
-				priority = -2;
+				priority = -1.4;
 				radius = 5;
 				onlyForplayer = 1;
 				showWindow = 0;
@@ -277,7 +277,7 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_ResetCamera";
 				position = "";
-				priority = -2;
+				priority = -1;
 				radius = 100000;
 				onlyForplayer = 0;
 				showWindow = 0;
@@ -288,7 +288,7 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_CollisionLightOff";
 				position = "";
-				priority = -2;
+				priority = -1;
 				radius = 100000;
 				onlyForplayer = 1;
 				showWindow = 0;
@@ -299,7 +299,7 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_CollisionLightOn";
 				position = "";
-				priority = -2;
+				priority = -1;
 				radius = 100000;
 				onlyForplayer = 1;
 				showWindow = 0;
@@ -310,7 +310,7 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_SearchLightOff";
 				position = "";
-				priority = -2;
+				priority = -1;
 				radius = 100000;
 				onlyForplayer = 1;
 				showWindow = 0;
@@ -321,7 +321,7 @@ class CfgVehicles
 			{
 				displayName = "$STR_Mavic_UserAction_SearchLightOn";
 				position = "";
-				priority = -2;
+				priority = -1;
 				radius = 100000;
 				onlyForplayer = 1;
 				showWindow = 0;
@@ -331,7 +331,7 @@ class CfgVehicles
 			class MAVIC_ChangeBattery
 			{
 				displayName = "$STR_Mavic_UserAction_ChangeBattery";
-				priority = -1;
+				priority = -1.5;
 				radius = 5;
 				position = "";
 				onlyForplayer = 1;

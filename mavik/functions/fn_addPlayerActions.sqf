@@ -16,34 +16,41 @@ _unit addAction [
 	"Mavic_Drop_Setting_dropAllowed && {cameraOn isEqualTo player} && {private _near = nearestObjects [player, ['Mavic_drone_base_F'], 5]; (_near findIf {alive _x && {abs (speed _x) < 1} && {!(isEngineOn _x)} && {count (_x getVariable ['mavic_drop_var_grenadeList', []]) > 0}}) >= 0}", 5
 ];
 
-//RTH
+// RTH
 _unit addAction [
 	localize "STR_Mavic_UserAction_RTH",
 	{[player] call Mavic_fnc_returnHome;}, nil, -2, true, true, "",
-    "cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {_uav isKindOf 'Mavic_drone_base_F'} && {!(_uav getVariable ['mavic_var_rthActive', false])}}", 1
+	"cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {_uav isKindOf 'Mavic_drone_base_F'} && {!(_uav getVariable ['mavic_var_rthActive', false])}}", 1
 ];
+
 _unit addAction [
 	localize "STR_Mavic_UserAction_CancelRTH",
 	{private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_cancelRTH", [_uav]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
-    "cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {_uav getVariable ['mavic_var_rthActive', false]}}", 1
+	"cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {_uav isKindOf 'Mavic_drone_base_F'} && {_uav getVariable ['mavic_var_rthActive', false]}}", 1
 ];
 
-//Light On
+// Collision Light On
 _unit addAction [
-	localize "STR_Mavic_UserAction_RemoteLightOn", {private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_toggleLight", [_uav]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
-    "cameraOn isEqualTo player && {mavic_setting_lightAllowed} && {private _uav = getConnectedUAV player; !isNull _uav && {!((_uav getVariable ['mavic_var_lightStatus', [objNull, false]]) select 1)}}", 1
-];
-_unit addAction [
-	localize "STR_Mavic_UserAction_RemoteLightOff", {private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_toggleLight", [_uav]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
-    "cameraOn isEqualTo player && {mavic_setting_lightAllowed} && {private _uav = getConnectedUAV player; !isNull _uav && {(_uav getVariable ['mavic_var_lightStatus', [objNull, false]]) select 1}}", 1
+	localize "STR_Mavic_UserAction_RemoteCollisionLightOn",
+	{private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_setCollisionLight", [_uav, true]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
+	"cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {_uav isKindOf 'Mavic_drone_base_F'} && {!(_uav getVariable ['mavic_var_collisionLight', true])}}", 1
 ];
 
-//Collision Light On
 _unit addAction [
-	localize "STR_Mavic_UserAction_RemoteCollisionLightOn", {private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_setCollisionLight", [_uav, true]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
-    "cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {!(_uav getVariable ['mavic_var_collisionLight', true])}}", 1
+	localize "STR_Mavic_UserAction_RemoteCollisionLightOff",
+	{private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_setCollisionLight", [_uav, false]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
+	"cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {_uav isKindOf 'Mavic_drone_base_F'} && {_uav getVariable ['mavic_var_collisionLight', true]}}", 1
 ];
+
+// Light On
 _unit addAction [
-	localize "STR_Mavic_UserAction_RemoteCollisionLightOff", {private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_setCollisionLight", [_uav, false]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
-    "cameraOn isEqualTo player && {private _uav = getConnectedUAV player; !isNull _uav && {_uav getVariable ['mavic_var_collisionLight', true]}}", 1
+	localize "STR_Mavic_UserAction_RemoteLightOn",
+	{private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_toggleLight", [_uav]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
+	"mavic_setting_lightAllowed && {cameraOn isEqualTo player} && {private _uav = getConnectedUAV player; !isNull _uav && {_uav isKindOf 'Mavic_drone_base_F'} && {!((_uav getVariable ['mavic_var_lightStatus', [objNull, false]]) select 1)}}", 1
+];
+
+_unit addAction [
+	localize "STR_Mavic_UserAction_RemoteLightOff",
+	{private _uav = getConnectedUAV player; if (!isNull _uav) then {["mavic_event_toggleLight", [_uav]] call CBA_fnc_globalEvent;}}, nil, -2, true, true, "",
+	"mavic_setting_lightAllowed && {cameraOn isEqualTo player} && {private _uav = getConnectedUAV player; !isNull _uav && {_uav isKindOf 'Mavic_drone_base_F'} && {(_uav getVariable ['mavic_var_lightStatus', [objNull, false]]) select 1}}", 1
 ];
